@@ -39,7 +39,8 @@ public final class ControlScreen extends Screen {
     private int cellW() { return (contentRight() - contentLeft() - (columns() - 1) * GAP) / columns(); }
     private int maxScroll() {
         int rows = (count() + columns() - 1) / columns();
-        return Math.max(0, rows * (ROW_H + GAP) - (contentBottom() - contentTop()));
+        int visibleRows = Math.max(1, (contentBottom() - contentTop()) / (ROW_H + GAP));
+        return Math.max(0, (rows - visibleRows) * (ROW_H + GAP));
     }
     private String pageTitle() {
         return switch(page) {
@@ -353,7 +354,7 @@ public final class ControlScreen extends Screen {
 
         // Sidebar categories.
         for (int i = 0; i < Page.values().length; i++) {
-            int x = left + 12, y = top + 64 + i * 39;
+            int x = left + 12, y = top + 82 + i * 39;
             int w = sidebarWidth() - 24;
             if (mx >= x && mx <= x + w && my >= y && my <= y + 33) {
                 if (page != Page.values()[i]) {
@@ -382,7 +383,9 @@ public final class ControlScreen extends Screen {
             int col = relX / stride;
             if (col < 0 || col >= cols || relX % stride >= cw) return true;
 
-            int row = ((int)my - contentTop() + scroll) / (ROW_H + GAP);
+            int relY = (int)my - contentTop() + scroll;
+            int row = relY / (ROW_H + GAP);
+            if (relY % (ROW_H + GAP) >= ROW_H) return true;
             int visibleIndex = row * cols + col;
             if (visibleIndex >= 0 && visibleIndex < count()) {
                 int actual = visibleItems().get(visibleIndex);
@@ -407,7 +410,7 @@ public final class ControlScreen extends Screen {
         if (mx >= left + 8 && mx <= left + panelW - 8
                 && my >= top + 48 && my <= top + panelH - 8) {
             scroll = Math.max(0, Math.min(maxScroll(),
-                    scroll - (int)Math.round(vertical * 38.0)));
+                    scroll - (int)Math.round(vertical * (ROW_H + GAP))));
             return true;
         }
         return super.mouseScrolled(mx, my, horizontal, vertical);
@@ -530,7 +533,7 @@ public final class ControlScreen extends Screen {
             int y = contentTop() + row * (ROW_H + GAP) - scroll;
             int cardRight = x + cw;
             int cardBottom = y + ROW_H;
-            if (cardBottom <= contentTop() || y >= contentBottom()) continue;
+            if (y < contentTop() || cardBottom > contentBottom()) continue;
 
             int clipTop = Math.max(y, contentTop());
             int clipBottom = Math.min(cardBottom, contentBottom());
