@@ -28,9 +28,9 @@ public final class ControlScreen extends Screen {
         scroll = 0;
     }
 
-    private int contentTop() { return top + 128; }
-    private int contentLeft() { return left + Math.min(166,Math.max(132,panelW/4)); }
-    private int contentRight() { return left + panelW - 22; }
+    private int contentTop() { return top + 124; }
+    private int contentLeft() { return left + Math.max(112, Math.min(166, panelW < 520 ? 116 : panelW / 4)); }
+    private int contentRight() { return left + panelW - 34; }
     private int contentBottom() { return top + panelH - 42; }
     private int columns() { return contentRight()-contentLeft() >= 540 ? 2 : 1; }
     private int cellW() { return (contentRight() - contentLeft() - (columns() - 1) * 9) / columns(); }
@@ -421,15 +421,16 @@ public final class ControlScreen extends Screen {
         }
         int rowsHeight=rows*(ROW_H+GAP), viewH=contentBottom()-contentTop();
         if(rowsHeight>viewH) {
-            int trackX=contentRight()-4;
+            int trackX=contentRight()+10;
             g.fill(trackX,contentTop(),trackX+2,contentBottom(),0xFF263747);
             int thumbH=Math.max(22,viewH*viewH/rowsHeight);
             int maxScroll=rowsHeight-viewH;
             int thumbY=contentTop()+(maxScroll==0?0:(viewH-thumbH)*scroll/maxScroll);
             g.fill(trackX-2,thumbY,trackX+2,thumbY+thumbH,0xFF9BFF45);
         }
-        smallText(g,"CORE CLIENT  /  "+page.name()+"  /  CONFIGURATION",contentLeft(),top+panelH-25,0xFF718398,false);
-        smallText(g,"ESC TO CLOSE  ·  CHANGES SAVE AUTOMATICALLY",contentRight()-188,top+panelH-25,0xFF718398,false);
+        smallText(g,fitText(page.name()+"  /  CONFIGURATION",Math.max(60,(contentRight()-contentLeft())/2)),contentLeft(),top+panelH-25,0xFF718398,false);
+        String footerRight="ESC TO CLOSE  ·  AUTO-SAVE";
+        smallText(g,fitText(footerRight,Math.max(70,(contentRight()-contentLeft())/2)),contentRight()-(int)Math.ceil(font.width(footerRight)*TEXT_SCALE),top+panelH-25,0xFF718398,false);
         super.extractRenderState(g,mx,my,delta);
     }
 
