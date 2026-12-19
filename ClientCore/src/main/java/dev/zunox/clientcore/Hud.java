@@ -19,6 +19,8 @@ public final class Hud {
    if(cfg.showCps)textAt(g,c,"cps","CPS L"+ClientCore.leftCps+" R"+ClientCore.rightCps,cfg.cpsPos,rows,0xFFE8EDF5);
    if(cfg.showDirection)textAt(g,c,"direction","DIR "+c.player.getDirection().getName().toUpperCase(Locale.ROOT),cfg.directionPos,rows,0xFFE8EDF5);
    if(cfg.showClock){long t=Math.floorMod(c.level.getGameTime()+6000L,24000L);textAt(g,c,"clock",String.format(Locale.ROOT,"TIME %02d:%02d",t/1000,(t%1000)*60/1000),cfg.clockPos,rows,0xFFE8EDF5);}
+   if(cfg.showMemory){Runtime r=Runtime.getRuntime();long used=(r.totalMemory()-r.freeMemory())/1_048_576L;long max=r.maxMemory()/1_048_576L;textAt(g,c,"memory",String.format(Locale.ROOT,"RAM %d / %d MB",used,max),cfg.memoryPos,rows,0xFFE8EDF5);}
+   if(cfg.showSessionTime){long seconds=Math.max(0,(System.nanoTime()-ClientCore.SESSION_START_NANOS)/1_000_000_000L);textAt(g,c,"session",String.format(Locale.ROOT,"SESSION %02d:%02d:%02d",seconds/3600,(seconds%3600)/60,seconds%60),cfg.sessionPos,rows,0xFFE8EDF5);}
    if(cfg.showKeystrokes)keysAt(g,c,cfg.keysPos,rows);
   }
   if(cfg.customCrosshair&&c.options.getCameraType().isFirstPerson()){
@@ -32,6 +34,7 @@ public final class Hud {
   int x=(p==1||p==3)?sw-w-7:7;
   int y=(p>=2)?sh-7-h-(rows[p]*20):7+(rows[p]*20);
   if(ClientCore.CONFIG.hudX.containsKey(id)&&ClientCore.CONFIG.hudY.containsKey(id)){x=(int)(ClientCore.CONFIG.hudX.get(id)*sw);y=(int)(ClientCore.CONFIG.hudY.get(id)*sh);}
+  x=Math.max(4,Math.min(Math.max(4,sw-w-4),x));y=Math.max(4,Math.min(Math.max(4,sh-h-4),y));
   g.fill(x,y,x+w,y+h,0xB80A1020);
   g.fill(x,y,x+2,y+h,0xFF9BFF45);
   g.text(c.font,s,x+6,y+5,color,true);
@@ -41,6 +44,7 @@ public final class Hud {
   int p=Math.floorMod(pos,4),sw=c.getWindow().getGuiScaledWidth(),sh=c.getWindow().getGuiScaledHeight();
   int w=146,h=62,x=(p==1||p==3)?sw-w-7:7,y=(p>=2)?sh-h-7-rows[p]*66:7+rows[p]*66;
   if(ClientCore.CONFIG.hudX.containsKey("keys")&&ClientCore.CONFIG.hudY.containsKey("keys")){x=(int)(ClientCore.CONFIG.hudX.get("keys")*sw);y=(int)(ClientCore.CONFIG.hudY.get("keys")*sh);}
+  x=Math.max(4,Math.min(Math.max(4,sw-w-4),x));y=Math.max(4,Math.min(Math.max(4,sh-h-4),y));
   g.fill(x,y,x+w,y+h,0xB80A1020);
   var o=c.options;
   key(g,c,x+22,y+5,24,18,keyLabel(o.keyUp),o.keyUp.isDown());
