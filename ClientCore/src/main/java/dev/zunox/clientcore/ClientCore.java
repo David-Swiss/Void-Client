@@ -92,7 +92,12 @@ public final class ClientCore implements ClientModInitializer {
   public boolean hudEnabled=true,showFps=true,showCoords=true,showBiome=true,showArmor=true;
   public boolean showCps=false,showKeystrokes=false,customCrosshair=false,zoomEnabled=false,fullbright=false;
   public int menuKey=InputConstants.KEY_RSHIFT,waypointKey=InputConstants.KEY_F9,hudKey=InputConstants.KEY_F8,zoomKey=InputConstants.KEY_C;\n  public List<Point> waypoints=new ArrayList<>();
-  static Config load(){try{if(Files.exists(CONFIG_FILE)){Config c=GSON.fromJson(Files.readString(CONFIG_FILE),Config.class);if(c!=null){if(c.waypoints==null)c.waypoints=new ArrayList<>();return c;}}}catch(Exception e){LOG.error("Config load failed; defaults used",e);}return new Config();}
+  static Config load(){try{if(Files.exists(CONFIG_FILE)){Config c=GSON.fromJson(Files.readString(CONFIG_FILE),Config.class);if(c!=null){if(c.waypoints==null)c.waypoints=new ArrayList<>();
+    if(c.menuKey<=0)c.menuKey=InputConstants.KEY_RSHIFT;
+    if(c.waypointKey<=0)c.waypointKey=InputConstants.KEY_F9;
+    if(c.hudKey<=0)c.hudKey=InputConstants.KEY_F8;
+    if(c.zoomKey<=0)c.zoomKey=InputConstants.KEY_C;
+    return c;}}}catch(Exception e){LOG.error("Config load failed; defaults used",e);}return new Config();}
   public void save(){try{Files.createDirectories(CONFIG_FILE.getParent());Files.writeString(CONFIG_FILE,GSON.toJson(this));}catch(Exception e){LOG.error("Config save failed",e);}}
  }
  public record Point(String name,String dimension,double x,double y,double z){
