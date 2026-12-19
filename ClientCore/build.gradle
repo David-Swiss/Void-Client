@@ -1,3 +1,4 @@
+// Core Client build configuration
 plugins {
     id "net.fabricmc.fabric-loom" version "1.19-SNAPSHOT"
     id "maven-publish"
