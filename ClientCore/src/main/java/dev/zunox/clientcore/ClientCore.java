@@ -103,7 +103,7 @@ public final class ClientCore implements ClientModInitializer {
   public int fullbrightKey=InputConstants.KEY_B,crosshairKey=InputConstants.KEY_H;
   public int menuKey=InputConstants.KEY_RSHIFT,waypointKey=InputConstants.KEY_F9,hudKey=InputConstants.KEY_F8,zoomKey=InputConstants.KEY_C,inventoryKey=InputConstants.KEY_I;
   public List<Point> waypoints=new ArrayList<>();
-  static Config load(){try{if(Files.exists(CONFIG_FILE)){Config c=GSON.fromJson(Files.readString(CONFIG_FILE),Config.class);if(c!=null){if(c.waypoints==null)c.waypoints=new ArrayList<>();
+  static Config load(){try{if(Files.exists(CONFIG_FILE)){Config c=GSON.fromJson(Files.readString(CONFIG_FILE),Config.class);if(c!=null){if(c.waypoints==null)c.waypoints=new ArrayList<>();else c.waypoints.removeIf(p->p==null||p.name()==null||p.dimension()==null);
     if(c.menuKey<=0)c.menuKey=InputConstants.KEY_RSHIFT;
     if(c.waypointKey<=0)c.waypointKey=InputConstants.KEY_F9;
     if(c.hudKey<=0)c.hudKey=InputConstants.KEY_F8;
