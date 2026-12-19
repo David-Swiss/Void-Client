@@ -15,7 +15,10 @@ public final class Hud {
  private static String cachedBiome="unknown";
  private static long biomeRefreshNanos;
  private static List<String> cachedEffectLines=List.of();
- private static long effectsRefreshNanos;\n private static final int[] FPS_HISTORY=new int[48];\n private static int fpsHistoryCount,fpsHistoryIndex;\n private static long fpsHistoryUpdated;
+ private static long effectsRefreshNanos;
+ private static final int[] FPS_HISTORY=new int[48];
+ private static int fpsHistoryCount,fpsHistoryIndex;
+ private static long fpsHistoryUpdated;
  private Hud(){}
  private static void smallText(GuiGraphicsExtractor g,net.minecraft.client.gui.Font font,String value,int x,int y,int color,boolean shadow){
   g.pose().pushMatrix();
@@ -105,6 +108,8 @@ public final class Hud {
   int p=Math.floorMod(position,4),w=124,h=30;
   int x=(p==1||p==3)?sw-w-7:7;
   int y=(p>=2)?sh-h-7-rows[p]*14:7+rows[p]*14;
+  Double customX=ClientCore.CONFIG.hudX.get("fpsGraph"),customY=ClientCore.CONFIG.hudY.get("fpsGraph");
+  if(customX!=null&&customY!=null){x=(int)(customX*sw);y=(int)(customY*sh);}
   x=Math.max(4,Math.min(Math.max(4,sw-w-4),x));
   y=Math.max(4,Math.min(Math.max(4,sh-h-4),y));
   g.fill(x,y,x+w,y+h,0xC90A1020);
