@@ -7,8 +7,8 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 
 public final class ControlScreen extends Screen {
-    private enum Page { HUD, VISUAL, SETTINGS }
-    private Page page = Page.HUD;
+    private enum Page { HUD, VISUAL, KEYBINDS, SETTINGS }
+    private Page page = Page.HUD;\n    private String waitingForKey;
     private int left, top, panelW, panelH;
 
     public ControlScreen() { super(Component.literal("Core Client")); }
@@ -22,7 +22,8 @@ public final class ControlScreen extends Screen {
         int sideW = 166;
         addRenderableWidget(nav("HUD", Page.HUD, left + 16, top + 92, sideW - 32));
         addRenderableWidget(nav("VISUAL", Page.VISUAL, left + 16, top + 138, sideW - 32));
-        addRenderableWidget(nav("SETTINGS", Page.SETTINGS, left + 16, top + 184, sideW - 32));
+        addRenderableWidget(nav("KEYBINDS", Page.KEYBINDS, left + 16, top + 184, sideW - 32));
+        addRenderableWidget(nav("SETTINGS", Page.SETTINGS, left + 16, top + 230, sideW - 32));
         addRenderableWidget(Button.builder(Component.literal("CLOSE  ×"), b -> onClose())
             .bounds(left + 18, top + panelH - 48, sideW - 36, 28).build());
 
@@ -61,6 +62,32 @@ public final class ControlScreen extends Screen {
         }).bounds(x, y, w, 32).build();
     }
 
+    private void addKeybind(String title, String id, net.minecraft.client.KeyMapping mapping, int x, int y, int w) {
+        String label = waitingForKey != null && waitingForKey.equals(id)
+            ? "PRESS A KEY  ·  ESC TO CANCEL"
+            : mapping.getTranslatedKeyMessage().getString() + "   ✎";
+        addRenderableWidget(Button.builder(Component.literal(title + "     " + label), b -> {
+            waitingForKey = id;
+            rebuild();
+        }).bounds(x, y, w, 42).build());
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (waitingForKey != null) {
+            if (keyCode == 256) {
+                waitingForKey = null;
+                rebuild();
+                return true;
+            }
+            ClientCore.setBinding(waitingForKey, keyCode);
+            waitingForKey = null;
+            rebuild();
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
     private void addToggle(String title, String subtitle, java.util.function.Supplier<Boolean> get,
                            java.util.function.Consumer<Boolean> set, int x, int y, int w) {
         addRenderableWidget(Button.builder(Component.literal(title + "     " + (get.get() ? "ON  ●" : "OFF  ○")), b -> {
@@ -84,7 +111,7 @@ public final class ControlScreen extends Screen {
         g.fill(left + 166, top + 1, left + 167, top + panelH - 1, 0xFF263342);
         g.text(font, "CORE CLIENT", left + 20, top + 24, 0xFF9BFF45, true);
         g.text(font, "CLIENT CONTROL CENTER", left + 20, top + 43, 0xFF8191A4, false);
-        g.text(font, page == Page.HUD ? "HUD MODULES" : page == Page.VISUAL ? "VISUAL MODULES" : "SETTINGS",
+        g.text(font, page == Page.HUD ? "HUD MODULES" : page == Page.VISUAL ? "VISUAL MODULES" : page == Page.KEYBINDS ? "KEYBIND SETTINGS" : "SETTINGS",
             left + 190, top + 34, 0xFFF1F5F9, true);
         g.text(font, page == Page.HUD ? "Monitor your game in real time" :
             page == Page.VISUAL ? "Tune your visual experience" : "Manage your client setup",
