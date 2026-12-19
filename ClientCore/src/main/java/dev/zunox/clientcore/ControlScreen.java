@@ -11,7 +11,7 @@ public final class ControlScreen extends Screen {
     private Page page = Page.HUD;
     private String waitingForKey;
     private int left, top, panelW, panelH, scroll;
-    private static final int ROW_H = 38, GAP = 7;
+    private static final int ROW_H = 48, GAP = 9;
 
     public ControlScreen() { super(Component.literal("Core Client")); }
 
@@ -25,7 +25,7 @@ public final class ControlScreen extends Screen {
 
     private int contentTop() { return top + 91; }
     private int contentBottom() { return top + panelH - 16; }
-    private int columns() { return panelW < 470 ? 1 : 2; }
+    private int columns() { return 1; }
     private int cellW() { return (panelW - 36 - (columns() - 1) * 9) / columns(); }
 
     private int count() {
@@ -223,7 +223,7 @@ public final class ControlScreen extends Screen {
         for(int i=0;i<count();i++) {
             int col=i%cols,row=i/cols;
             int x=left+18+col*(cw+9), y=contentTop()+row*(ROW_H+GAP)-scroll;
-            if(y+ROW_H<contentTop()||y>contentBottom()) continue;
+            if(y<contentTop()||y+ROW_H>contentBottom()) continue;
             boolean hover=mx>=x&&mx<=x+cw&&my>=y&&my<=y+ROW_H&&my>=contentTop()&&my<=contentBottom();
             g.fill(x,y,x+cw,y+ROW_H,hover?0xFF203345:0xFF142333);
             g.fill(x,y,x+3,y+ROW_H,0xFF9BFF45);
