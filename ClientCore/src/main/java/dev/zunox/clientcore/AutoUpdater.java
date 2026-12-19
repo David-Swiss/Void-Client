@@ -38,8 +38,9 @@ final class AutoUpdater {
  }
 
  static void tick(Minecraft client){
+  if(client.player==null)return;
   String message=MESSAGE.getAndSet(null);
-  if(message!=null&&client.player!=null)client.player.displayClientMessage(Component.literal("[Core Client] "+message),false);
+  if(message!=null)client.player.displayClientMessage(Component.literal("[Core Client] "+message),false);
  }
 
  private static void checkAndStage(){
