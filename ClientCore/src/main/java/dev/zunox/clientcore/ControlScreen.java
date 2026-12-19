@@ -356,7 +356,7 @@ public final class ControlScreen extends Screen {
             int clippedTop=Math.max(y,contentTop()),clippedBottom=Math.min(y+ROW_H,contentBottom());
             boolean hover=mx>=x&&mx<=x+cw&&my>=y&&my<=y+ROW_H&&my>=contentTop()&&my<=contentBottom();
             g.fill(x,clippedTop,x+cw,clippedBottom,hover?0xFF1C3041:0xFF132231);
-            g.fill(x,clippedTop,x+cw,Math.min(clippedBottom,y+1),0xFF2A3B4B);
+            g.fill(x,clippedTop,x+cw,Math.max(clippedTop,Math.min(clippedBottom,y+1)),0xFF2A3B4B);
             g.fill(x,clippedTop,x+3,clippedBottom,0xFF7DD957);
             String title=fitText(itemName(actual),Math.max(40,cw-82));
             if(y+13>=contentTop()&&y+22<=contentBottom())g.text(font,title,x+14,y+13,0xFFF0F4F8,true);
