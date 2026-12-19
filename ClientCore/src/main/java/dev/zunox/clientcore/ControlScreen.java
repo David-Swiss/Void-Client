@@ -1,6 +1,8 @@
 package dev.zunox.clientcore;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.input.KeyEvent;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.components.Button;
@@ -81,19 +83,20 @@ public final class ControlScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    public boolean keyPressed(KeyEvent event) {
         if (waitingForKey != null) {
-            if (keyCode == 256) {
+            InputConstants.Key pressed = InputConstants.getKey(event);
+            if (pressed.getValue() == InputConstants.KEY_ESCAPE) {
                 waitingForKey = null;
                 rebuild();
                 return true;
             }
-            ClientCore.setBinding(waitingForKey, keyCode);
+            ClientCore.setBinding(waitingForKey, pressed.getValue());
             waitingForKey = null;
             rebuild();
             return true;
         }
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        return super.keyPressed(event);
     }
 
     private void addToggle(String title, String subtitle, java.util.function.Supplier<Boolean> get,
