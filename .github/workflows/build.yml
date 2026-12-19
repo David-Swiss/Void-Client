@@ -1,10 +1,10 @@
-name: Build Core Client
+name: Build VOID Client
 
 on:
   push:
-    branches: [ main, clientcore ]
+    branches: [ main ]
   pull_request:
-    branches: [ main, clientcore ]
+    branches: [ main ]
   workflow_dispatch:
 
 jobs:
@@ -12,20 +12,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
       - name: Set up Java 25
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '25'
+          java-version: 25
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v6
+        uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '9.5.1'
+          gradle-version: 9.5.1
       - name: Build mod
         run: gradle build
       - name: Upload mod JAR
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v4
         with:
-          name: Core-Client-Minecraft-26.3
+          name: void-client
           path: build/libs/*.jar
