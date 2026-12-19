@@ -28,4 +28,3 @@ jobs:
           name: Core-Client-Minecraft-26.3
           path: ClientCore/build/libs/*.jar
           if-no-files-found: error
-}
