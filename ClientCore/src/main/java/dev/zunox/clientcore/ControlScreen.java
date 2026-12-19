@@ -14,7 +14,7 @@ public final class ControlScreen extends Screen {
     private int left, top, panelW, panelH, scroll;
     private String search = "";
     private boolean searchFocused = false;
-    private static final int ROW_H = 48, GAP = 9;
+    private static final int ROW_H = 72, GAP = 12;
 
     public ControlScreen() { super(Component.literal("Core Client")); }
 
@@ -30,7 +30,7 @@ public final class ControlScreen extends Screen {
     private int contentLeft() { return left + 158; }
     private int contentRight() { return left + panelW - 18; }
     private int contentBottom() { return top + panelH - 16; }
-    private int columns() { return 1; }
+    private int columns() { return contentRight()-contentLeft() >= 560 ? 2 : 1; }
     private int cellW() { return (contentRight() - contentLeft() - (columns() - 1) * 9) / columns(); }
 
     private int rawCount() {
@@ -79,6 +79,42 @@ public final class ControlScreen extends Screen {
                 default -> ClientCore.CONFIG.fullbright;
             };
             default -> false;
+        };
+    }
+
+    private String itemDescription(int i) {
+        return switch(page) {
+            case HUD -> new String[]{
+                "Show your current frames per second.",
+                "Display left and right clicks per second.",
+                "Live movement keys and mouse buttons.",
+                "Show your current world coordinates.",
+                "Display your equipped armor value.",
+                "Show the biome you are currently in.",
+                "Display the direction you are facing.",
+                "Show the current in-game world time.",
+                "Enable or disable every HUD module."
+            }[i];
+            case VISUAL -> new String[]{
+                "Replace the vanilla crosshair with a clean custom design.",
+                "Toggle the client zoom feature.",
+                "Increase the game's brightness locally."
+            }[i];
+            case KEYBINDS -> new String[]{
+                "Choose the keyboard key that opens this menu.",
+                "Choose the key for your saved waypoints.",
+                "Choose the key that toggles the HUD.",
+                "Choose the key used while zooming.",
+                "Choose the key that toggles fullbright.",
+                "Choose the key that toggles the crosshair.",
+                "Choose the key that opens the inventory view."
+            }[i];
+            case LAYOUT -> i==8 ? "Open the editor and drag each HUD module freely." : "Cycle through the four screen corners.";
+            case SETTINGS -> new String[]{
+                "Restore the default HUD module visibility.",
+                "Turn off custom visual modules.",
+                "Restore the default client key assignments."
+            }[i];
         };
     }
 
@@ -263,15 +299,26 @@ public final class ControlScreen extends Screen {
             int x=contentLeft()+col*(cw+9), y=contentTop()+row*(ROW_H+GAP)-scroll;
             if(y<contentTop()||y+ROW_H>contentBottom()) continue;
             boolean hover=mx>=x&&mx<=x+cw&&my>=y&&my<=y+ROW_H&&my>=contentTop()&&my<=contentBottom();
-            g.fill(x,y,x+cw,y+ROW_H,hover?0xFF203345:0xFF142333);
-            g.fill(x,y,x+3,y+ROW_H,0xFF9BFF45);
-            g.text(font,itemName(actual),x+12,y+8,0xFFE7EDF4,true);
+            g.fill(x,y,x+cw,y+ROW_H,hover?0xFF1C3041:0xFF132231);
+            g.fill(x,y,x+cw,y+1,0xFF2A3B4B);
+            g.fill(x,y,x+3,y+ROW_H,0xFF7DD957);
+            g.text(font,itemName(actual),x+14,y+13,0xFFF0F4F8,true);
+            String description=itemDescription(actual);
+            int maxChars=Math.max(18,(cw-34)/6);
+            if(description.length()>maxChars) description=description.substring(0,maxChars-1)+"…";
+            g.text(font,description,x+14,y+34,0xFF91A2B3,false);
             String value=itemValue(actual);
             boolean on=(page==Page.HUD||page==Page.VISUAL)&&itemEnabled(actual);
-            int valueColor=on?0xFF9BFF45:0xFF9BAABD;
-            int valueW=font.width(value);
-            g.fill(x+cw-valueW-19,y+8,x+cw-10,y+29,on?0xFF24442E:0xFF263342);
-            g.text(font,value,x+cw-valueW-14,y+15,valueColor,true);
+            if(page==Page.HUD||page==Page.VISUAL) {
+                int tx=x+cw-48, ty=y+12;
+                g.fill(tx,ty,tx+34,ty+18,on?0xFF315B3B:0xFF344252);
+                g.fill(on?tx+18:tx+2,ty+2,on?tx+32:tx+16,ty+16,on?0xFF9BFF45:0xFF9BAABD);
+                g.text(font,on?"ON":"OFF",tx-26,ty+5,on?0xFF9BFF45:0xFF8292A2,true);
+            } else {
+                int valueW=font.width(value);
+                g.fill(x+cw-valueW-22,y+12,x+cw-10,y+31,0xFF263746);
+                g.text(font,value,x+cw-valueW-16,y+18,0xFF9BFF45,true);
+            }
         }
         int rowsHeight=rows*(ROW_H+GAP), viewH=contentBottom()-contentTop();
         if(rowsHeight>viewH) {
@@ -282,7 +329,7 @@ public final class ControlScreen extends Screen {
             int thumbY=contentTop()+(maxScroll==0?0:(viewH-thumbH)*scroll/maxScroll);
             g.fill(trackX-1,thumbY,trackX+3,thumbY+thumbH,0xFF9BFF45);
         }
-        g.text(font,"SCROLL  ·  CLICK TO CHANGE",contentLeft(),top+panelH-10,0xFF718398,false);
+        g.text(font,"CORE CLIENT  /  "+page.name()+"  /  CLICK TO CONFIGURE",contentLeft(),top+panelH-10,0xFF718398,false);
         super.extractRenderState(g,mx,my,delta);
     }
 
