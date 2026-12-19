@@ -78,7 +78,8 @@ public final class HudEditorScreen extends Screen {
     }
 
     @Override public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if(event.button()!=0) return super.mouseClicked(event,doubleClick);
+        // SDL in Minecraft 26.3 reports the left mouse button as 1.
+        if(event.button()!=1) return super.mouseClicked(event,doubleClick);
         int i=0;
         for(var entry:labels.entrySet()) {
             int[] p=position(entry.getKey(),i++);
@@ -105,7 +106,7 @@ public final class HudEditorScreen extends Screen {
     }
 
     @Override public boolean mouseReleased(MouseButtonEvent event) {
-        if(event.button()==0) {
+        if(event.button()==1) {
             if(selected!=null) ClientCore.CONFIG.save();
             selected=null;
             return true;
