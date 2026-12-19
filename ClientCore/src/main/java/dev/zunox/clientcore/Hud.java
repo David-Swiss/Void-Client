@@ -41,31 +41,31 @@ public final class Hud {
  private static void textAt(GuiGraphicsExtractor g,Minecraft c,String id,String s,int pos,int[] rows,int color){
   int sw=c.getWindow().getGuiScaledWidth(),sh=c.getWindow().getGuiScaledHeight();
   s=fit(c,s,Math.max(24,sw-22));
-  int p=Math.floorMod(pos,4),w=c.font.width(s)+10,h=18;
+  int p=Math.floorMod(pos,4),w=c.font.width(s)+8,h=15;
   int x=(p==1||p==3)?sw-w-7:7;
-  int y=(p>=2)?sh-7-h-(rows[p]*20):7+(rows[p]*20);
+  int y=(p>=2)?sh-7-h-(rows[p]*17):7+(rows[p]*17);
   if(ClientCore.CONFIG.hudX.containsKey(id)&&ClientCore.CONFIG.hudY.containsKey(id)){x=(int)(ClientCore.CONFIG.hudX.get(id)*sw);y=(int)(ClientCore.CONFIG.hudY.get(id)*sh);}
   x=Math.max(4,Math.min(Math.max(4,sw-w-4),x));y=Math.max(4,Math.min(Math.max(4,sh-h-4),y));
   g.fill(x,y,x+w,y+h,0xB80A1020);
   g.fill(x,y,x+2,y+h,0xFF9BFF45);
-  g.text(c.font,s,x+6,y+5,color,true);
+  g.text(c.font,s,x+5,y+4,color,true);
   rows[p]++;
  }
  private static void keysAt(GuiGraphicsExtractor g,Minecraft c,int pos,int[] rows){
   int p=Math.floorMod(pos,4),sw=c.getWindow().getGuiScaledWidth(),sh=c.getWindow().getGuiScaledHeight();
-  int w=146,h=62,x=(p==1||p==3)?sw-w-7:7,y=(p>=2)?sh-h-7-rows[p]*66:7+rows[p]*66;
+  int w=122,h=50,x=(p==1||p==3)?sw-w-7:7,y=(p>=2)?sh-h-7-rows[p]*54:7+rows[p]*54;
   if(ClientCore.CONFIG.hudX.containsKey("keys")&&ClientCore.CONFIG.hudY.containsKey("keys")){x=(int)(ClientCore.CONFIG.hudX.get("keys")*sw);y=(int)(ClientCore.CONFIG.hudY.get("keys")*sh);}
   x=Math.max(4,Math.min(Math.max(4,sw-w-4),x));y=Math.max(4,Math.min(Math.max(4,sh-h-4),y));
   g.fill(x,y,x+w,y+h,0xB80A1020);
   var o=c.options;
-  key(g,c,x+22,y+5,24,18,keyLabel(o.keyUp),o.keyUp.isDown());
-  key(g,c,x,y+25,24,18,keyLabel(o.keyLeft),o.keyLeft.isDown());
-  key(g,c,x+22,y+25,24,18,keyLabel(o.keyDown),o.keyDown.isDown());
-  key(g,c,x+44,y+25,24,18,keyLabel(o.keyRight),o.keyRight.isDown());
-  key(g,c,x,y+45,68,14,"SPACE",o.keyJump.isDown());
-  key(g,c,x+76,y+5,30,18,"LMB",c.mouseHandler.isLeftPressed());
-  key(g,c,x+110,y+5,30,18,"RMB",c.mouseHandler.isRightPressed());
-  g.text(c.font,ClientCore.leftCps+" CPS  |  "+ClientCore.rightCps+" CPS",x+78,y+29,0xFFB8C4D2,false);
+  key(g,c,x+18,y+4,20,15,keyLabel(o.keyUp),o.keyUp.isDown());
+  key(g,c,x,y+21,20,15,keyLabel(o.keyLeft),o.keyLeft.isDown());
+  key(g,c,x+18,y+21,20,15,keyLabel(o.keyDown),o.keyDown.isDown());
+  key(g,c,x+36,y+21,20,15,keyLabel(o.keyRight),o.keyRight.isDown());
+  key(g,c,x,y+38,56,10,"SPACE",o.keyJump.isDown());
+  key(g,c,x+62,y+4,26,15,"LMB",c.mouseHandler.isLeftPressed());
+  key(g,c,x+92,y+4,26,15,"RMB",c.mouseHandler.isRightPressed());
+  g.text(c.font,ClientCore.leftCps+" | "+ClientCore.rightCps+" CPS",x+62,y+24,0xFFB8C4D2,false);
   rows[p]++;
  }
  private static String durabilitySummary(Minecraft c){
@@ -101,11 +101,11 @@ public final class Hud {
   if(lines.isEmpty())lines.add("No active effects");
 
   int screenW=c.getWindow().getGuiScaledWidth(),screenH=c.getWindow().getGuiScaledHeight();
-  int p=Math.floorMod(position,4),lineHeight=13,pad=7;
-  int maxLineWidth=c.font.width("ACTIVE EFFECTS");
+  int p=Math.floorMod(position,4),lineHeight=11,pad=5;
+  int maxLineWidth=c.font.width("EFFECTS");
   for(String line:lines)maxLineWidth=Math.max(maxLineWidth,c.font.width(line));
-  int width=Math.min(Math.max(100,maxLineWidth+pad*2),Math.max(100,screenW-8));
-  int height=20+lines.size()*lineHeight;
+  int width=Math.min(Math.max(88,maxLineWidth+pad*2),Math.max(88,screenW-8));
+  int height=17+lines.size()*lineHeight;
   int x=(p==1||p==3)?screenW-width-7:7;
   int y=(p>=2)?screenH-height-7-rows[p]*20:7+rows[p]*20;
   Double customX=ClientCore.CONFIG.hudX.get("effects"),customY=ClientCore.CONFIG.hudY.get("effects");
@@ -114,10 +114,10 @@ public final class Hud {
   y=Math.max(4,Math.min(Math.max(4,screenH-height-4),y));
   g.fill(x,y,x+width,y+height,0xB80A1020);
   g.fill(x,y,x+2,y+height,0xFF9BFF45);
-  g.text(c.font,"ACTIVE EFFECTS",x+pad,y+5,0xFF9BFF45,true);
+  g.text(c.font,"EFFECTS",x+pad,y+4,0xFF9BFF45,true);
   for(int i=0;i<lines.size();i++){
    String line=fit(c,lines.get(i),width-pad*2-4);
-   g.text(c.font,line,x+pad,y+20+i*lineHeight,0xFFE8EDF5,false);
+   g.text(c.font,line,x+pad,y+17+i*lineHeight,0xFFE8EDF5,false);
   }
   rows[p]+=Math.max(1,(height+19)/20);
  }
