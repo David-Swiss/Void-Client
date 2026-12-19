@@ -59,8 +59,8 @@ public final class Hud {
   }
   if(cfg.customCrosshair&&c.options.getCameraType().isFirstPerson()){
    int cx=c.getWindow().getGuiScaledWidth()/2,cy=c.getWindow().getGuiScaledHeight()/2;
-   g.fill(cx-7,cy,cx-3,cy+1,0xFF9BFF45);g.fill(cx+4,cy,cx+8,cy+1,0xFF9BFF45);
-   g.fill(cx,cy-7,cx+1,cy-3,0xFF9BFF45);g.fill(cx,cy+4,cx+1,cy+8,0xFF9BFF45);
+   g.fill(cx-5,cy,cx-3,cy+1,0xFF9BFF45);g.fill(cx+3,cy,cx+5,cy+1,0xFF9BFF45);
+   g.fill(cx,cy-5,cx+1,cy-3,0xFF9BFF45);g.fill(cx,cy+3,cx+1,cy+5,0xFF9BFF45);
   }
  }
  private static void textAt(GuiGraphicsExtractor g,Minecraft c,String id,String s,int pos,int[] rows,int color){
