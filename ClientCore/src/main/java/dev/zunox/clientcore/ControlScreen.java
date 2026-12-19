@@ -152,8 +152,31 @@ public final class ControlScreen extends Screen {
             page == Page.VISUAL ? "Tune your visual experience" : page == Page.KEYBINDS ? "Select a row, then press the new key  ·  ESC cancels" : "Manage your client setup",
             left + 190, top + 53, 0xFF8796A8, false);
         g.fill(left + 190, top + 78, left + panelW - 24, top + 79, 0xFF263342);
+        int cx = left + 190;
+        int cw = panelW - 214;
+        if (page == Page.HUD) {
+            for (int i = 0; i < 4; i++) {
+                card(g, cx, top + 98 + i * 70, (cw - 14) / 2, 60);
+                card(g, cx + (cw - 14) / 2 + 14, top + 98 + i * 70, (cw - 14) / 2, 60);
+            }
+            card(g, cx, top + 378, (cw - 14) / 2, 38);
+        } else if (page == Page.VISUAL) {
+            card(g, cx, top + 105, (cw - 14) / 2, 60);
+            card(g, cx + (cw - 14) / 2 + 14, top + 105, (cw - 14) / 2, 60);
+            card(g, cx, top + 183, (cw - 14) / 2, 60);
+        } else if (page == Page.KEYBINDS) {
+            for (int i = 0; i < 7; i++) card(g, cx, top + 94 + i * 46, cw, 42);
+        } else {
+            for (int i = 0; i < 3; i++) card(g, cx, top + 106 + i * 42, cw, 34);
+        }
         g.text(font, "CORE CLIENT  /  FABRIC", left + 20, top + panelH - 25, 0xFF667789, false);
         super.extractRenderState(g, mx, my, delta);
+    }
+
+    private void card(GuiGraphicsExtractor g, int x, int y, int w, int h) {
+        g.fill(x, y, x + w, y + h, 0xFF111D2A);
+        g.fill(x, y, x + w, y + 1, 0xFF2B3B4C);
+        g.fill(x, y, x + 2, y + h, 0xFF9BFF45);
     }
 
     @Override public boolean isPauseScreen() { return false; }
