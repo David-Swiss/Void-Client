@@ -154,7 +154,7 @@ public final class HudEditorScreen extends Screen {
         g.fill(24,25,52,28,0xFF9BFF45);
         smallText(g,"C",34,34,0xFF9BFF45,true);
         smallText(g,"CORE CLIENT  /  HUD EDITOR",64,25,0xFFF1F5F9,true);
-        smallText(g,"DRAG TO MOVE  ·  RELEASE TO SAVE  ·  ESC TO RETURN",64,42,0xFF8296AA,false);
+        smallText(g,"DRAG TO MOVE  ·  RELEASE TO SAVE  ·  ESC TO RETURN",64,42,0xFF8A9890,false);
 
         String status = selected == null ? "SELECT A MODULE" : "MOVING  /  " + labels.get(selected).toUpperCase(java.util.Locale.ROOT);
         int statusWidth = (int)Math.ceil(font.width(status)*TEXT_SCALE);
