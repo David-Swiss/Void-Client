@@ -15,7 +15,7 @@ public final class Hud {
  private static String cachedBiome="unknown";
  private static long biomeRefreshNanos;
  private static List<String> cachedEffectLines=List.of();
- private static long effectsRefreshNanos;
+ private static long effectsRefreshNanos;\n private static final int[] FPS_HISTORY=new int[48];\n private static int fpsHistoryCount,fpsHistoryIndex;\n private static long fpsHistoryUpdated;
  private Hud(){}
  private static void smallText(GuiGraphicsExtractor g,net.minecraft.client.gui.Font font,String value,int x,int y,int color,boolean shadow){
   g.pose().pushMatrix();
@@ -30,7 +30,7 @@ public final class Hud {
   var cfg=ClientCore.CONFIG;
   if(cfg.hudEnabled){
    int[] rows=new int[4];
-   if(cfg.showFps)textAt(g,c,"fps","FPS "+c.getFps(),cfg.fpsPos,rows,0xFF9BFF45);
+   if(cfg.showFps){textAt(g,c,"fps","FPS "+c.getFps(),cfg.fpsPos,rows,0xFF9BFF45);if(cfg.showFpsGraph)fpsGraph(g,c,cfg.fpsPos,rows);}
    if(cfg.showCoords)textAt(g,c,"coords",String.format(Locale.ROOT,"XYZ %.0f %.0f %.0f",c.player.getX(),c.player.getY(),c.player.getZ()),cfg.coordsPos,rows,0xFFE8EDF5);
    if(cfg.showBiome)textAt(g,c,"biome","BIO "+biomeName(c),cfg.biomePos,rows,0xFFE8EDF5);
    if(cfg.showArmor)textAt(g,c,"armor","ARM "+c.player.getArmorValue(),cfg.armorPos,rows,0xFFE8EDF5);
