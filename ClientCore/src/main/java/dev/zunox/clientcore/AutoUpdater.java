@@ -1,5 +1,6 @@
 package dev.zunox.clientcore;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.minecraft.client.Minecraft;
@@ -50,11 +51,21 @@ final class AutoUpdater {
     .header("Accept","application/vnd.github+json").header("User-Agent","Core-Client-Updater").GET().build();
    HttpResponse<String> response=HTTP.send(request,HttpResponse.BodyHandlers.ofString());
    if(response.statusCode()!=200)throw new IOException("GitHub release API returned HTTP "+response.statusCode());
-   JsonObject release=JsonParser.parseString(response.body()).getAsJsonObject();
+   JsonArray releases=JsonParser.parseString(response.body()).getAsJsonArray();
+   JsonObject release=null;
+   int latest=-1;
+   for(var entry:releases){
+    JsonObject candidate=entry.getAsJsonObject();
+    if(candidate.has("draft")&&!candidate.get("draft").isJsonNull()&&candidate.get("draft").getAsBoolean())continue;
+    if(candidate.has("prerelease")&&!candidate.get("prerelease").isJsonNull()&&candidate.get("prerelease").getAsBoolean())continue;
+    if(!candidate.has("tag_name")||candidate.get("tag_name").isJsonNull())continue;
+    Matcher candidateMatcher=BUILD.matcher(candidate.get("tag_name").getAsString());
+    if(!candidateMatcher.matches())continue;
+    int candidateBuild=Integer.parseInt(candidateMatcher.group(1));
+    if(candidateBuild>latest){latest=candidateBuild;release=candidate;}
+   }
+   if(release==null)return;
    String tag=release.get("tag_name").getAsString();
-   Matcher matcher=BUILD.matcher(tag);
-   if(!matcher.matches())return;
-   int latest=Integer.parseInt(matcher.group(1));
    String installed=FabricLoader.getInstance().getModContainer("clientcore").orElseThrow().getMetadata().getVersion().getFriendlyString();
    int current=versionBuild(installed);
    if(latest<=current)return;
