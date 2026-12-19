@@ -127,7 +127,8 @@ public final class ControlScreen extends Screen {
                 "Show whether sprinting is active.",
                 "Show whether sneaking is active.",
                 "Display the current Minecraft dimension.",
-                "Show the local block light level from 0 to 15.",\n                "Display a compact live history of your frame rate."
+                "Show the local block light level from 0 to 15.",
+                "Display a compact live history of your frame rate."
             }[i];
             case VISUAL -> new String[]{
                 "Replace the vanilla crosshair with a clean custom design.",
@@ -231,7 +232,8 @@ public final class ControlScreen extends Screen {
                 case 15 -> ClientCore.CONFIG.showSprint=!ClientCore.CONFIG.showSprint;
                 case 16 -> ClientCore.CONFIG.showSneak=!ClientCore.CONFIG.showSneak;
                 case 17 -> ClientCore.CONFIG.showDimension=!ClientCore.CONFIG.showDimension;
-                case 18 -> ClientCore.CONFIG.showLight=!ClientCore.CONFIG.showLight;\n                case 19 -> ClientCore.CONFIG.showFpsGraph=!ClientCore.CONFIG.showFpsGraph;
+                case 18 -> ClientCore.CONFIG.showLight=!ClientCore.CONFIG.showLight;
+                case 19 -> ClientCore.CONFIG.showFpsGraph=!ClientCore.CONFIG.showFpsGraph;
             }
         } else if (page == Page.VISUAL) {
             if(i==0) ClientCore.CONFIG.customCrosshair=!ClientCore.CONFIG.customCrosshair;
