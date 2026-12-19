@@ -52,21 +52,23 @@ public final class HudEditorScreen extends Screen {
         double y=ClientCore.CONFIG.hudY.getOrDefault(id, defaultY(index));
         int moduleW=moduleWidth(id,labels.get(id));
         int safeX=Math.max(4,Math.min(Math.max(4,sw-moduleW-4),(int)(x*sw)));
-        int safeY=Math.max(4,Math.min(Math.max(4,sh-22),(int)(y*sh)));
+        int safeY=Math.max(4,Math.min(Math.max(4,sh-moduleHeight(id)-4),(int)(y*sh)));
         return new int[]{safeX,safeY};
     }
     private double defaultX(int i) { return (i%2==1)?0.78:0.02; }
     private double defaultY(int i) { return 0.04+(i/2)*0.095; }
     private int moduleWidth(String id,String label) {
-        if(id.equals("keys"))return 122;
+        if(id.equals("keys"))return 96;
         return Math.max(60,(int)Math.ceil(font.width(label)*TEXT_SCALE)+14);
     }
+
+    private int moduleHeight(String id) { return id.equals("keys") ? 38 : 17; }
 
     private void move(String id,double x,double y) {
         int sw=Minecraft.getInstance().getWindow().getGuiScaledWidth();
         int sh=Minecraft.getInstance().getWindow().getGuiScaledHeight();
         int maxX=Math.max(4,sw-moduleWidth(id,labels.get(id))-4);
-        int maxY=Math.max(4,sh-18-4);
+        int maxY=Math.max(4,sh-moduleHeight(id)-4);
         double safeX=Math.max(4,Math.min(maxX,x));
         double safeY=Math.max(4,Math.min(maxY,y));
         ClientCore.CONFIG.hudX.put(id,safeX/sw);
@@ -79,7 +81,7 @@ public final class HudEditorScreen extends Screen {
         for(var entry:labels.entrySet()) {
             int[] p=position(entry.getKey(),i++);
             int w=moduleWidth(entry.getKey(),entry.getValue());
-            if(event.x()>=p[0]&&event.x()<=p[0]+w&&event.y()>=p[1]&&event.y()<=p[1]+18) {
+            if(event.x()>=p[0]&&event.x()<=p[0]+w&&event.y()>=p[1]&&event.y()<=p[1]+moduleHeight(entry.getKey())) {
                 selected=entry.getKey();
                 dragOffsetX=(int)event.x()-p[0];
                 dragOffsetY=(int)event.y()-p[1];
@@ -119,8 +121,8 @@ public final class HudEditorScreen extends Screen {
             int[] p=position(entry.getKey(),i++);
             int w=moduleWidth(entry.getKey(),entry.getValue());
             boolean active=entry.getKey().equals(selected);
-            g.fill(p[0],p[1],p[0]+w,p[1]+17,active?0xFF315B37:0xD90A1020);
-            g.fill(p[0],p[1],p[0]+3,p[1]+17,0xFF9BFF45);
+            g.fill(p[0],p[1],p[0]+w,p[1]+moduleHeight(entry.getKey()),active?0xFF315B37:0xD90A1020);
+            g.fill(p[0],p[1],p[0]+3,p[1]+moduleHeight(entry.getKey()),0xFF9BFF45);
             smallText(g,entry.getValue(),p[0]+10,p[1]+4,0xFFF1F5F9,true);
         }
         smallText(g,"ESC  ·  BACK TO CLIENT",28,height-28,0xFF9BFF45,true);
