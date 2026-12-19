@@ -10,7 +10,7 @@ public final class WaypointScreen extends Screen {
  public WaypointScreen(){super(Component.literal("Waypoints"));}
  @Override protected void init(){
   int x=width/2-135,y=height/2+42;
-  addRenderableWidget(Button.builder(Component.literal("Save current position"),b->{var c=Minecraft.getInstance();if(c.player!=null&&c.level!=null){ClientCore.CONFIG.waypoints.add(new ClientCore.Point("Waypoint "+(ClientCore.CONFIG.waypoints.size()+1),c.level.dimension().location().toString(),c.player.getX(),c.player.getY(),c.player.getZ()));ClientCore.CONFIG.save();clearWidgets();init(width,height);}}).bounds(x,y,270,20).build());
+  addRenderableWidget(Button.builder(Component.literal("Save current position"),b->{var c=Minecraft.getInstance();if(c.player!=null&&c.level!=null){ClientCore.CONFIG.waypoints.add(new ClientCore.Point("Waypoint "+(ClientCore.CONFIG.waypoints.size()+1),c.level.dimension().location().toString(),c.player.getX(),c.player.getY(),c.player.getZ()));ClientCore.CONFIG.save();}}).bounds(x,y,270,20).build());
   addRenderableWidget(Button.builder(Component.literal("Remove last"),b->{if(!ClientCore.CONFIG.waypoints.isEmpty()){ClientCore.CONFIG.waypoints.remove(ClientCore.CONFIG.waypoints.size()-1);ClientCore.CONFIG.save();clearWidgets();init(width,height);}}).bounds(x,y+25,130,20).build());
   addRenderableWidget(Button.builder(Component.literal("Back"),b->Minecraft.getInstance().gui.setScreen(new ControlScreen())).bounds(x+140,y+25,130,20).build());
  }
