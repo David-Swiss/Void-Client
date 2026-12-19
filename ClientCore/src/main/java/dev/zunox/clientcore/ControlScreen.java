@@ -145,10 +145,11 @@ public final class ControlScreen extends Screen {
         g.fill(left + 166, top + 1, left + 167, top + panelH - 1, 0xFF263342);
         g.text(font, "CORE CLIENT", left + 20, top + 24, 0xFF9BFF45, true);
         g.text(font, "CLIENT CONTROL CENTER", left + 20, top + 43, 0xFF8191A4, false);
+        g.text(font, "MENU KEY: RIGHT SHIFT", left + 20, top + 61, 0xFF9BFF45, false);
         g.text(font, page == Page.HUD ? "HUD MODULES" : page == Page.VISUAL ? "VISUAL MODULES" : page == Page.KEYBINDS ? "KEYBIND SETTINGS" : "SETTINGS",
             left + 190, top + 34, 0xFFF1F5F9, true);
-        g.text(font, page == Page.HUD ? "Monitor your game in real time" :
-            page == Page.VISUAL ? "Tune your visual experience" : page == Page.KEYBINDS ? "Change every client shortcut" : "Manage your client setup",
+        g.text(font, page == Page.HUD ? "Compact on-screen information" :
+            page == Page.VISUAL ? "Tune your visual experience" : page == Page.KEYBINDS ? "Select a row, then press the new key  ·  ESC cancels" : "Manage your client setup",
             left + 190, top + 53, 0xFF8796A8, false);
         g.fill(left + 190, top + 78, left + panelW - 24, top + 79, 0xFF263342);
         g.text(font, "CORE CLIENT  /  FABRIC", left + 20, top + panelH - 25, 0xFF667789, false);
