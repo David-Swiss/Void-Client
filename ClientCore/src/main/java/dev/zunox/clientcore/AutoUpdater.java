@@ -22,7 +22,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 final class AutoUpdater {
- private static final String RELEASE_API="https://api.github.com/repos/David-Swiss/Void-Client/releases/latest";
+ private static final String RELEASE_API="https://api.github.com/repos/David-Swiss/Void-Client/releases?per_page=100";
  private static final HttpClient HTTP=HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(12)).build();
  private static final AtomicBoolean STARTED=new AtomicBoolean();
  private static final AtomicBoolean STAGED=new AtomicBoolean();
@@ -73,7 +73,7 @@ final class AutoUpdater {
    JsonObject asset=null;
    for(var item:release.getAsJsonArray("assets")){
     JsonObject candidate=item.getAsJsonObject();
-    if(candidate.has("name")&&candidate.get("name").getAsString().endsWith(".jar")){asset=candidate;break;}
+    if(candidate.has("name")&&candidate.get("name").getAsString().matches("core-client-\\d+\\.\\d+\\.\\d+\\.jar")){asset=candidate;break;}
    }
    if(asset==null)throw new IOException("Release JAR not found");
    String digest=asset.has("digest")&&!asset.get("digest").isJsonNull()?asset.get("digest").getAsString():"";
