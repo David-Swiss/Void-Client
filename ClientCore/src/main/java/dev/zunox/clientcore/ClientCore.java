@@ -80,11 +80,21 @@ public final class ClientCore implements ClientModInitializer {
   if(c.options==null)return;
   if(CONFIG.fullbright){
    if(!brightApplied){oldGamma=c.options.gamma().get();brightApplied=true;}
+   else if(Math.abs(c.options.gamma().get()-16.0)>0.01)oldGamma=c.options.gamma().get();
    c.options.gamma().set(16.0);
-  }else if(brightApplied){c.options.gamma().set(oldGamma);brightApplied=false;}
+  }else if(brightApplied){
+   if(Math.abs(c.options.gamma().get()-16.0)<0.01)c.options.gamma().set(oldGamma);
+   brightApplied=false;
+  }
   boolean active=CONFIG.zoomEnabled&&zoom.isDown();
-  if(active&&!zoomApplied){oldFov=c.options.fov().get();zoomApplied=true;c.options.fov().set(30);}
-  else if(!active&&zoomApplied){c.options.fov().set(oldFov);zoomApplied=false;}
+  if(active){
+   if(!zoomApplied){oldFov=c.options.fov().get();zoomApplied=true;}
+   else if(c.options.fov().get()!=30)oldFov=c.options.fov().get();
+   c.options.fov().set(30);
+  }else if(zoomApplied){
+   if(c.options.fov().get()==30)c.options.fov().set(oldFov);
+   zoomApplied=false;
+  }
  }
  public static final class Config {
   public boolean hudEnabled=true,showFps=true,showCoords=true,showBiome=true,showArmor=true;
