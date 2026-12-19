@@ -30,7 +30,7 @@ public final class ClientCore implements ClientModInitializer {
  private static final KeyMapping.Category CATEGORY=KeyMapping.Category.register(Identifier.fromNamespaceAndPath("clientcore","main"));
  private static final Deque<Long> LEFT_CLICKS=new ArrayDeque<>(), RIGHT_CLICKS=new ArrayDeque<>();
  public static int leftCps,rightCps;
- public static KeyMapping menu,waypoint,hud,zoom;
+ public static KeyMapping menu,waypoint,hud,zoom,fullbright,crosshair;
  private boolean previousLeft,previousRight,zoomApplied,brightApplied;
  private double oldGamma;
  private int oldFov;
@@ -41,10 +41,14 @@ public final class ClientCore implements ClientModInitializer {
   waypoint=register("key.clientcore.add_waypoint",CONFIG.waypointKey);
   hud=register("key.clientcore.toggle_hud",CONFIG.hudKey);
   zoom=register("key.clientcore.zoom",CONFIG.zoomKey);
+  fullbright=register("key.clientcore.fullbright",CONFIG.fullbrightKey);
+  crosshair=register("key.clientcore.crosshair",CONFIG.crosshairKey);
   ClientTickEvents.END_CLIENT_TICK.register(client->{
    while(menu.consumeClick()) if(client.gui.screen()==null) client.gui.setScreen(new ControlScreen());
    while(waypoint.consumeClick()) saveWaypoint(client);
    while(hud.consumeClick()){CONFIG.hudEnabled=!CONFIG.hudEnabled;CONFIG.save();}
+   while(fullbright.consumeClick()){CONFIG.fullbright=!CONFIG.fullbright;CONFIG.save();}
+   while(crosshair.consumeClick()){CONFIG.customCrosshair=!CONFIG.customCrosshair;CONFIG.save();}
    updateClicks(client);
    updateVisuals(client);
   });
@@ -53,11 +57,11 @@ public final class ClientCore implements ClientModInitializer {
  }
  private KeyMapping register(String name,int key){return KeyMappingHelper.registerKeyMapping(new KeyMapping(name,InputConstants.Type.KEYSYM,key,CATEGORY));}
  public static void setBinding(String id,int key){
-  KeyMapping mapping=switch(id){case "menu"->menu;case "waypoint"->waypoint;case "hud"->hud;case "zoom"->zoom;default->null;};
+  KeyMapping mapping=switch(id){case "menu"->menu;case "waypoint"->waypoint;case "hud"->hud;case "zoom"->zoom;case "fullbright"->fullbright;case "crosshair"->crosshair;default->null;};
   if(mapping==null)return;
   mapping.setKey(InputConstants.Type.KEYSYM.getOrCreate(key));
   KeyMapping.resetMapping();
-  switch(id){case "menu"->CONFIG.menuKey=key;case "waypoint"->CONFIG.waypointKey=key;case "hud"->CONFIG.hudKey=key;case "zoom"->CONFIG.zoomKey=key;}
+  switch(id){case "menu"->CONFIG.menuKey=key;case "waypoint"->CONFIG.waypointKey=key;case "hud"->CONFIG.hudKey=key;case "zoom"->CONFIG.zoomKey=key;case "fullbright"->CONFIG.fullbrightKey=key;case "crosshair"->CONFIG.crosshairKey=key;}
   CONFIG.save();
  }
  private void updateClicks(Minecraft c){
@@ -91,12 +95,16 @@ public final class ClientCore implements ClientModInitializer {
  public static final class Config {
   public boolean hudEnabled=true,showFps=true,showCoords=true,showBiome=true,showArmor=true;
   public boolean showCps=false,showKeystrokes=false,customCrosshair=false,zoomEnabled=false,fullbright=false;
+  public boolean showDirection=true,showClock=false;
+  public int fullbrightKey=InputConstants.KEY_B,crosshairKey=InputConstants.KEY_H;
   public int menuKey=InputConstants.KEY_RSHIFT,waypointKey=InputConstants.KEY_F9,hudKey=InputConstants.KEY_F8,zoomKey=InputConstants.KEY_C;\n  public List<Point> waypoints=new ArrayList<>();
   static Config load(){try{if(Files.exists(CONFIG_FILE)){Config c=GSON.fromJson(Files.readString(CONFIG_FILE),Config.class);if(c!=null){if(c.waypoints==null)c.waypoints=new ArrayList<>();
     if(c.menuKey<=0)c.menuKey=InputConstants.KEY_RSHIFT;
     if(c.waypointKey<=0)c.waypointKey=InputConstants.KEY_F9;
     if(c.hudKey<=0)c.hudKey=InputConstants.KEY_F8;
     if(c.zoomKey<=0)c.zoomKey=InputConstants.KEY_C;
+    if(c.fullbrightKey<=0)c.fullbrightKey=InputConstants.KEY_B;
+    if(c.crosshairKey<=0)c.crosshairKey=InputConstants.KEY_H;
     return c;}}}catch(Exception e){LOG.error("Config load failed; defaults used",e);}return new Config();}
   public void save(){try{Files.createDirectories(CONFIG_FILE.getParent());Files.writeString(CONFIG_FILE,GSON.toJson(this));}catch(Exception e){LOG.error("Config save failed",e);}}
  }
