@@ -28,20 +28,17 @@ final class AutoUpdater {
  private static final AtomicReference<String> MESSAGE=new AtomicReference<>();
  private static final Pattern BUILD=Pattern.compile("build-(\\d+)");
  private AutoUpdater(){}
-
  static void start(){
   if(!STARTED.compareAndSet(false,true))return;
   Thread worker=new Thread(AutoUpdater::checkAndStage,"CoreClient-Updater");
   worker.setDaemon(true);
   worker.start();
  }
-
  static void tick(Minecraft client){
   if(client.player==null)return;
   String message=MESSAGE.getAndSet(null);
-  if(message!=null)client.player.displayClientMessage(Component.literal("[Core Client] "+message),false);
+  if(message!=null)client.gui.getChat().addMessage(Component.literal("[Core Client] "+message));
  }
-
  private static void checkAndStage(){
   try{
    HttpRequest request=HttpRequest.newBuilder(URI.create(RELEASE_API)).timeout(Duration.ofSeconds(20))
@@ -84,19 +81,17 @@ final class AutoUpdater {
    ClientCore.LOG.warn("Core Client update check failed: {}",e.toString());
   }
  }
-
  private static int versionBuild(String version){
   String[] parts=version.split("[.+-]");
   try{return parts.length>=3?Integer.parseInt(parts[2]):0;}catch(NumberFormatException e){return 0;}
  }
-
  private static void launchInstaller(Path target,Path pending)throws IOException{
   long pid=ProcessHandle.current().pid();
   if(System.getProperty("os.name").toLowerCase().contains("win")){
    Path script=target.resolveSibling("core-client-update.ps1");
-   String body="$ErrorActionPreference = 'Stop'\\n$gamePid = "+pid+"\\n$pending = '"+ps(pending.toString())+"'\\n$target = '"+ps(target.toString())+"'\\n"+
-    "while (Get-Process -Id $gamePid -ErrorAction SilentlyContinue) { Start-Sleep -Seconds 2 }\\n"+
-    "Move-Item -LiteralPath $pending -Destination $target -Force\\nRemove-Item -LiteralPath $PSCommandPath -Force\\n";
+   String body="$ErrorActionPreference = 'Stop'\n$gamePid = "+pid+"\n$pending = '"+ps(pending.toString())+"'\n$target = '"+ps(target.toString())+"'\n"+
+    "while (Get-Process -Id $gamePid -ErrorAction SilentlyContinue) { Start-Sleep -Seconds 2 }\n"+
+    "Move-Item -LiteralPath $pending -Destination $target -Force\nRemove-Item -LiteralPath $PSCommandPath -Force\n";
    Files.writeString(script,body);
    new ProcessBuilder("powershell.exe","-NoProfile","-ExecutionPolicy","Bypass","-WindowStyle","Hidden","-File",script.toString())
     .redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start();
