@@ -16,7 +16,7 @@ public final class ControlScreen extends Screen {
     private boolean searchFocused = false;
     private int nextPreset = 0;
     private static final float TEXT_SCALE = 0.82f;
-    private static final int ROW_H = 132, GAP = 11;
+    private static final int ROW_H = 150, GAP = 12;
 
     public ControlScreen() { super(Component.literal("Core Client")); }
 
@@ -28,11 +28,11 @@ public final class ControlScreen extends Screen {
         scroll = 0;
     }
 
-    private int contentTop() { return top + 148; }
+    private int contentTop() { return top + 154; }
     private int contentLeft() { return left + Math.max(112, Math.min(166, panelW < 520 ? 116 : panelW / 4)); }
     private int contentRight() { return left + panelW - 34; }
-    private int contentBottom() { return top + panelH - 42; }
-    private int columns() { return contentRight()-contentLeft() >= 650 ? 3 : contentRight()-contentLeft() >= 390 ? 2 : 1; }
+    private int contentBottom() { return top + panelH - 58; }
+    private int columns() { return contentRight()-contentLeft() >= 720 ? 3 : contentRight()-contentLeft() >= 440 ? 2 : 1; }
     private int cellW() { return (contentRight() - contentLeft() - (columns() - 1) * 9) / columns(); }
 
     private void smallText(GuiGraphicsExtractor g,String value,int x,int y,int color,boolean shadow) {
@@ -354,6 +354,8 @@ public final class ControlScreen extends Screen {
         g.fill(0,0,width,height,0xB9000000);
         g.fill(left-1,top-1,left+panelW+1,top+panelH+1,0xFF080E17);
         g.fill(left,top,left+panelW,top+panelH,0xF20D1724);
+        g.fill(left,top+panelH-38,left+panelW,top+panelH,0xFF101923);
+        g.fill(left,top+panelH-39,left+panelW,top+panelH-38,0xFF2B3B49);
         g.fill(left,top,left+panelW,top+3,0xFF9BFF45);
         g.fill(left,top+4,left+panelW,top+46,0xFF101B29);
         g.fill(left+1,top+46,left+panelW-1,top+47,0xFF263747);
@@ -419,15 +421,17 @@ public final class ControlScreen extends Screen {
         for(int i=0;i<count();i++) {
             int actual=visibleItems().get(i);
             int col=i%cols,row=i/cols;
-            int x=contentLeft()+col*(cw+9), y=contentTop()+row*(ROW_H+GAP)-scroll;
+            int x=contentLeft()+col*(cw+12)+3, y=contentTop()+row*(ROW_H+GAP)-scroll;
+            int cardW=cw-6;
             if(y+ROW_H<=contentTop()||y>=contentBottom()) continue;
             int clipTop=Math.max(y,contentTop()), clipBottom=Math.min(y+ROW_H,contentBottom());
-            boolean hover=mx>=x&&mx<=x+cw&&my>=y&&my<=y+ROW_H&&my>=contentTop()&&my<=contentBottom();
+            boolean hover=mx>=x&&mx<=x+cardW&&my>=y&&my<=y+ROW_H&&my>=contentTop()&&my<=contentBottom();
             boolean togglePage=page==Page.HUD||page==Page.VISUAL;
             boolean on=togglePage&&itemEnabled(actual);
-            int cardBg=hover?0xFF29343A:0xFF20292D;
-            g.fill(x,clipTop,x+cw,clipBottom,cardBg);
-            g.fill(x,clipTop,x+cw,Math.min(clipBottom,y+2),0xFF46534E);
+            int cardBg=hover?0xFF26323A:0xFF171F29;
+            g.fill(x-1,clipTop-1,x+cardW+1,clipBottom+1,0xFF354554);
+            g.fill(x,clipTop,x+cardW,clipBottom,cardBg);
+            g.fill(x,clipTop,x+cardW,Math.min(clipBottom,y+2),0xFF405464);
             // Large centered module symbol and title, inspired by Lunar's compact module tiles.
             String symbol = switch(page) {
                 case HUD -> new String[]{"◉","◌","⌨","⌖","⬡","◇","➤","◷","▤","◴","◎","⌁","♢","✚","➟","»","⌄","◈","☼","▥"}[actual];
@@ -438,26 +442,26 @@ public final class ControlScreen extends Screen {
                 case SETTINGS -> "⚙";
             };
             int symbolWidth=(int)Math.ceil(font.width(symbol)*TEXT_SCALE);
-            if(y+23>=contentTop()&&y+42<=contentBottom()) smallText(g,symbol,x+(cw-symbolWidth)/2,y+24,0xFFE5ECE8,true);
+            if(y+34>=contentTop()&&y+54<=contentBottom()) smallText(g,symbol,x+(cardW-symbolWidth)/2,y+32,0xFFE5ECE8,true);
             String title=fitText(itemName(actual),Math.max(40,cw-24));
             int titleWidth=(int)Math.ceil(font.width(title)*TEXT_SCALE);
-            if(y+66>=contentTop()&&y+78<=contentBottom()) smallText(g,title,x+(cw-titleWidth)/2,y+66,0xFFB7C0BE,false);
+            if(y+78>=contentTop()&&y+92<=contentBottom()) smallText(g,title,x+(cardW-titleWidth)/2,y+78,0xFFD5DEE7,false);
             // Separate options strip, with a small settings glyph on the right.
-            int optY=y+87;
-            g.fill(x+1,Math.max(clipTop,optY),x+cw-1,Math.min(clipBottom,optY+21),0xFF303A3E);
+            int optY=y+101;
+            g.fill(x+1,Math.max(clipTop,optY),x+cardW-1,Math.min(clipBottom,optY+22),0xFF25313B);
             if(optY+14>=contentTop()&&optY+14<=contentBottom()) {
                 String opt="O P T I O N S";
                 int optWidth=(int)Math.ceil(font.width(opt)*TEXT_SCALE);
-                smallText(g,opt,x+(cw-optWidth)/2-7,optY+6,0xFFE5EAE7,true);
-                smallText(g,"⚙",x+cw-22,optY+5,0xFFCAD2CE,true);
+                smallText(g,opt,x+(cardW-optWidth)/2-7,optY+7,0xFFE5EAE7,true);
+                smallText(g,"⚙",x+cardW-22,optY+6,0xFFCAD2CE,true);
             }
             // Wide state strip mirrors the reference: green enabled, muted red disabled.
-            int stateY=y+109;
-            int stateColor=togglePage?(on?0xFF239B68:0xFFB52D55):0xFF315E86;
-            g.fill(x+1,Math.max(clipTop,stateY),x+cw-1,Math.min(clipBottom,y+ROW_H-1),stateColor);
-            String state=togglePage?(on?"E N A B L E D":"D I S A B L E D"):fitText(itemValue(actual),Math.max(50,cw-20));
+            int stateY=y+123;
+            int stateColor=togglePage?(on?0xFF16865C:0xFF9D2949):0xFF285B83;
+            g.fill(x+1,Math.max(clipTop,stateY),x+cardW-1,Math.min(clipBottom,y+ROW_H-1),stateColor);
+            String state=togglePage?(on?"E N A B L E D":"D I S A B L E D"):fitText(itemValue(actual),Math.max(50,cardW-20));
             int stateWidth=(int)Math.ceil(font.width(state)*TEXT_SCALE);
-            if(stateY+15>=contentTop()&&stateY+15<=contentBottom()) smallText(g,state,x+(cw-stateWidth)/2,stateY+7,0xFFF5F7F5,true);
+            if(stateY+16>=contentTop()&&stateY+16<=contentBottom()) smallText(g,state,x+(cardW-stateWidth)/2,stateY+8,0xFFF5F7F5,true);
         }
         // The content still scrolls with the mouse wheel, but the scrollbar is intentionally hidden.
         String footerLeft=fitText(page.name()+"  /  CONFIGURATION",Math.max(60,(contentRight()-contentLeft())/2));
