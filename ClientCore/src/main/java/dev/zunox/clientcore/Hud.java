@@ -36,7 +36,7 @@ public final class Hud {
    if(cfg.showSpeed){var velocity=c.player.getDeltaMovement();double speed=Math.sqrt(velocity.x*velocity.x+velocity.z*velocity.z)*20.0;textAt(g,c,"speed",String.format(Locale.ROOT,"SPEED %.2f b/s",speed),cfg.speedPos,rows,0xFFE8EDF5);}
    if(cfg.showSprint)textAt(g,c,"sprint",c.player.isSprinting()?"SPRINT ON":"SPRINT OFF",cfg.sprintPos,rows,0xFFE8EDF5);
    if(cfg.showSneak)textAt(g,c,"sneak",c.player.isCrouching()?"SNEAK ON":"SNEAK OFF",cfg.sneakPos,rows,0xFFE8EDF5);
-   if(cfg.showDimension){String dimension=c.level.dimension().location().getPath().replace('_',' ').toUpperCase(Locale.ROOT);textAt(g,c,"dimension","DIM "+dimension,cfg.dimensionPos,rows,0xFFE8EDF5);}
+   if(cfg.showDimension){String dimension=c.level.dimension().identifier().getPath().replace('_',' ').toUpperCase(Locale.ROOT);textAt(g,c,"dimension","DIM "+dimension,cfg.dimensionPos,rows,0xFFE8EDF5);}
    if(cfg.showLight){int light=c.level.getMaxLocalRawBrightness(c.player.blockPosition());textAt(g,c,"light","LIGHT "+light+"/15",cfg.lightPos,rows,0xFFE8EDF5);}
    if(cfg.showMemory){Runtime r=Runtime.getRuntime();long used=(r.totalMemory()-r.freeMemory())/1_048_576L;long max=r.maxMemory()/1_048_576L;textAt(g,c,"memory",String.format(Locale.ROOT,"RAM %d / %d MB",used,max),cfg.memoryPos,rows,0xFFE8EDF5);}
    if(cfg.showSessionTime){long seconds=Math.max(0,(System.nanoTime()-ClientCore.SESSION_START_NANOS)/1_000_000_000L);textAt(g,c,"session",String.format(Locale.ROOT,"SESSION %02d:%02d:%02d",seconds/3600,(seconds%3600)/60,seconds%60),cfg.sessionPos,rows,0xFFE8EDF5);}
