@@ -26,12 +26,19 @@ public final class ControlScreen extends Screen {
         scroll = 0;
     }
 
-    private int contentTop() { return top + 91; }
+    private int contentTop() { return top + 116; }
     private int contentLeft() { return left + 158; }
     private int contentRight() { return left + panelW - 18; }
-    private int contentBottom() { return top + panelH - 16; }
+    private int contentBottom() { return top + panelH - 34; }
     private int columns() { return contentRight()-contentLeft() >= 560 ? 2 : 1; }
     private int cellW() { return (contentRight() - contentLeft() - (columns() - 1) * 9) / columns(); }
+
+    private String fitText(String value,int maxWidth) {
+        String result=value;
+        while(!result.isEmpty() && font.width(result)>maxWidth) result=result.substring(0,result.length()-1);
+        if(!result.equals(value) && result.length()>1) result=result.substring(0,result.length()-1)+"…";
+        return result;
+    }
 
     private int rawCount() {
         return switch (page) {
@@ -264,7 +271,7 @@ public final class ControlScreen extends Screen {
             int rows=(count()+columns()-1)/columns();
             int total=rows*(ROW_H+GAP);
             int max=Math.max(0,total-(contentBottom()-contentTop()));
-            scroll=Math.max(0,Math.min(max,scroll-(int)Math.round(vertical*ROW_H)));
+            scroll=Math.max(0,Math.min(max,scroll-(int)Math.round(vertical*42.0)));
             return true;
         }
         return super.mouseScrolled(mx,my,horizontal,vertical);
@@ -330,10 +337,10 @@ public final class ControlScreen extends Screen {
             g.fill(x,y,x+cw,y+ROW_H,hover?0xFF1C3041:0xFF132231);
             g.fill(x,y,x+cw,y+1,0xFF2A3B4B);
             g.fill(x,y,x+3,y+ROW_H,0xFF7DD957);
-            g.text(font,itemName(actual),x+14,y+13,0xFFF0F4F8,true);
+            String title=fitText(itemName(actual),Math.max(40,cw-82));
+            g.text(font,title,x+14,y+13,0xFFF0F4F8,true);
             String description=itemDescription(actual);
-            int maxChars=Math.max(18,(cw-34)/6);
-            if(description.length()>maxChars) description=description.substring(0,maxChars-1)+"…";
+            description=fitText(description,Math.max(40,cw-30));
             g.text(font,description,x+14,y+34,0xFF91A2B3,false);
             String value=itemValue(actual);
             boolean on=(page==Page.HUD||page==Page.VISUAL)&&itemEnabled(actual);
@@ -350,14 +357,14 @@ public final class ControlScreen extends Screen {
         }
         int rowsHeight=rows*(ROW_H+GAP), viewH=contentBottom()-contentTop();
         if(rowsHeight>viewH) {
-            int trackX=contentRight()+5;
+            int trackX=contentRight()-4;
             g.fill(trackX,contentTop(),trackX+2,contentBottom(),0xFF263747);
             int thumbH=Math.max(22,viewH*viewH/rowsHeight);
             int maxScroll=rowsHeight-viewH;
             int thumbY=contentTop()+(maxScroll==0?0:(viewH-thumbH)*scroll/maxScroll);
-            g.fill(trackX-1,thumbY,trackX+3,thumbY+thumbH,0xFF9BFF45);
+            g.fill(trackX-2,thumbY,trackX+2,thumbY+thumbH,0xFF9BFF45);
         }
-        g.text(font,"CORE CLIENT  /  "+page.name()+"  /  CLICK TO CONFIGURE",contentLeft(),top+panelH-10,0xFF718398,false);
+        g.text(font,"CORE CLIENT  /  "+page.name()+"  /  CLICK TO CONFIGURE",contentLeft(),top+panelH-19,0xFF718398,false);
         super.extractRenderState(g,mx,my,delta);
     }
 
