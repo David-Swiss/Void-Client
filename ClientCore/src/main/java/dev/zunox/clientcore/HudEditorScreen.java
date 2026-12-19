@@ -150,7 +150,7 @@ public final class HudEditorScreen extends Screen {
         // Compact floating toolbar; draggable previews are rendered above it.
         g.fill(12,12,width-12,62,0xF20D1724);
         g.fill(12,12,width-12,14,0xFF9BFF45);
-        g.fill(24,25,52,53,0xFF1B3028);
+        g.fill(24,25,52,53,0xFF17241D);
         g.fill(24,25,52,28,0xFF9BFF45);
         smallText(g,"C",34,34,0xFF9BFF45,true);
         smallText(g,"CORE CLIENT  /  HUD EDITOR",64,25,0xFFF1F5F9,true);
@@ -159,7 +159,7 @@ public final class HudEditorScreen extends Screen {
         String status = selected == null ? "SELECT A MODULE" : "MOVING  /  " + labels.get(selected).toUpperCase(java.util.Locale.ROOT);
         int statusWidth = (int)Math.ceil(font.width(status)*TEXT_SCALE);
         smallText(g,fit(status,Math.max(60,width-112)),Math.max(64,width-statusWidth-28),34,
-                selected == null ? 0xFF8FA2B5 : 0xFF9BFF45,true);
+                selected == null ? 0xFF89958F : 0xFF9BFF45,true);
 
         // Soft safe-area frame.
         g.fill(8,72,width-8,73,0x553B5265);
@@ -171,7 +171,7 @@ public final class HudEditorScreen extends Screen {
         int footerWidth=(int)Math.ceil(font.width(footer)*TEXT_SCALE);
         g.fill(12,height-34,width-12,height-12,0xF20D1724);
         smallText(g,fit(footer,Math.max(80,width-48)),Math.max(24,(width-footerWidth)/2),
-                height-25,0xFF8195A8,false);
+                height-25,0xFF77847C,false);
 
         int i=0;
         for(var entry:labels.entrySet()) {
@@ -184,26 +184,26 @@ public final class HudEditorScreen extends Screen {
             boolean shown=enabled(id);
             int base=active?0xE8335B3C:shown?0xD9162735:0xA90A111B;
             g.fill(p[0]-1,p[1]-1,p[0]+w+1,p[1]+h+1,
-                    active?0xFF9BFF45:over?0xFF607D91:0xFF26394A);
+                    active?0xFF9BFF45:over?0xFF52634F:0xFF26323A);
             g.fill(p[0],p[1],p[0]+w,p[1]+h,base);
             g.fill(p[0],p[1],p[0]+3,p[1]+h,
-                    active||shown?0xFF9BFF45:0xFF526476);
+                    active||shown?0xFF9BFF45:0xFF53645A);
 
             if(id.equals("fpsGraph")) {
-                g.fill(p[0]+8,p[1]+7,p[0]+116,p[1]+24,0xFF172635);
+                g.fill(p[0]+8,p[1]+7,p[0]+116,p[1]+24,0xFF141E26);
                 for(int bar=0;bar<12;bar++) {
                     int bh=3+(bar*7%13);
                     g.fill(p[0]+10+bar*8,p[1]+23-bh,p[0]+15+bar*8,p[1]+23,
-                            shown?0xFF9BFF45:0xFF566574);
+                            shown?0xFF9BFF45:0xFF53645A);
                 }
             } else {
                 smallText(g,entry.getValue(),p[0]+10,p[1]+4,
-                        shown?0xFFF1F5F9:0xFF8090A0,true);
+                        shown?0xFFF1F5F9:0xFF89958F,true);
             }
             String flag=shown?"ON":"OFF";
             int fw=(int)Math.ceil(font.width(flag)*TEXT_SCALE);
             smallText(g,flag,p[0]+w-fw-7,p[1]+4,
-                    shown?0xFF9BFF45:0xFF718091,true);
+                    shown?0xFF9BFF45:0xFF77847C,true);
         }
 
         super.extractRenderState(g,mx,my,delta);
