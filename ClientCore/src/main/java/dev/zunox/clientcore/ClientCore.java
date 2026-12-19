@@ -11,7 +11,6 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -35,7 +34,7 @@ public final class ClientCore implements ClientModInitializer {
   ClientTickEvents.END_CLIENT_TICK.register(client->{
    while(menu.consumeClick()) if(client.gui.screen()==null) client.gui.setScreen(new ControlScreen());
    while(waypoint.consumeClick()) saveWaypoint(client);
-   while(hud.consumeClick()){CONFIG.hudEnabled=!CONFIG.hudEnabled;CONFIG.save();if(client.player!=null)client.player.displayClientMessage(Component.literal("ClientCore HUD "+(CONFIG.hudEnabled?"ON":"OFF")),true);}
+   while(hud.consumeClick()){CONFIG.hudEnabled=!CONFIG.hudEnabled;CONFIG.save();}
   });
   HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR,Identifier.fromNamespaceAndPath("clientcore","hud"),Hud::render);
   LOG.info("ClientCore ready");
@@ -43,7 +42,7 @@ public final class ClientCore implements ClientModInitializer {
  private static void saveWaypoint(Minecraft c){
   if(c.player==null||c.level==null)return;
   CONFIG.waypoints.add(new Point("Waypoint "+(CONFIG.waypoints.size()+1),c.level.dimension().location().toString(),c.player.getX(),c.player.getY(),c.player.getZ()));
-  CONFIG.save();c.player.displayClientMessage(Component.literal("ClientCore: waypoint saved"),true);
+  CONFIG.save();LOG.info("Saved waypoint at {}, {}, {}",c.player.getX(),c.player.getY(),c.player.getZ());
  }
  public static final class Config {
   public boolean hudEnabled=true,showFps=true,showCoords=true,showBiome=true,showArmor=true;
