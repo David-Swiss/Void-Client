@@ -12,13 +12,13 @@ public final class Hud {
   var cfg=ClientCore.CONFIG;
   if(cfg.hudEnabled){
    int[] rows=new int[4];
-   if(cfg.showFps)textAt(g,c,"FPS "+c.getFps(),cfg.fpsPos,rows,0xFF9BFF45);
-   if(cfg.showCoords)textAt(g,c,String.format(Locale.ROOT,"XYZ %.0f %.0f %.0f",c.player.getX(),c.player.getY(),c.player.getZ()),cfg.coordsPos,rows,0xFFE8EDF5);
-   if(cfg.showBiome)textAt(g,c,"BIO "+biomeName(c),cfg.biomePos,rows,0xFFE8EDF5);
-   if(cfg.showArmor)textAt(g,c,"ARM "+c.player.getArmorValue(),cfg.armorPos,rows,0xFFE8EDF5);
-   if(cfg.showCps)textAt(g,c,"CPS L"+ClientCore.leftCps+" R"+ClientCore.rightCps,cfg.cpsPos,rows,0xFFE8EDF5);
-   if(cfg.showDirection)textAt(g,c,"DIR "+c.player.getDirection().getName().toUpperCase(Locale.ROOT),cfg.directionPos,rows,0xFFE8EDF5);
-   if(cfg.showClock){long t=Math.floorMod(c.level.getGameTime()+6000L,24000L);textAt(g,c,String.format(Locale.ROOT,"TIME %02d:%02d",t/1000,(t%1000)*60/1000),cfg.clockPos,rows,0xFFE8EDF5);}
+   if(cfg.showFps)textAt(g,c,"fps","FPS "+c.getFps(),cfg.fpsPos,rows,0xFF9BFF45);
+   if(cfg.showCoords)textAt(g,c,"coords",String.format(Locale.ROOT,"XYZ %.0f %.0f %.0f",c.player.getX(),c.player.getY(),c.player.getZ()),cfg.coordsPos,rows,0xFFE8EDF5);
+   if(cfg.showBiome)textAt(g,c,"biome","BIO "+biomeName(c),cfg.biomePos,rows,0xFFE8EDF5);
+   if(cfg.showArmor)textAt(g,c,"armor","ARM "+c.player.getArmorValue(),cfg.armorPos,rows,0xFFE8EDF5);
+   if(cfg.showCps)textAt(g,c,"cps","CPS L"+ClientCore.leftCps+" R"+ClientCore.rightCps,cfg.cpsPos,rows,0xFFE8EDF5);
+   if(cfg.showDirection)textAt(g,c,"direction","DIR "+c.player.getDirection().getName().toUpperCase(Locale.ROOT),cfg.directionPos,rows,0xFFE8EDF5);
+   if(cfg.showClock){long t=Math.floorMod(c.level.getGameTime()+6000L,24000L);textAt(g,c,"clock",String.format(Locale.ROOT,"TIME %02d:%02d",t/1000,(t%1000)*60/1000),cfg.clockPos,rows,0xFFE8EDF5);}
    if(cfg.showKeystrokes)keysAt(g,c,cfg.keysPos,rows);
   }
   if(cfg.customCrosshair&&c.options.getCameraType().isFirstPerson()){
@@ -27,10 +27,11 @@ public final class Hud {
    g.fill(cx,cy-7,cx+1,cy-3,0xFF9BFF45);g.fill(cx,cy+4,cx+1,cy+8,0xFF9BFF45);
   }
  }
- private static void textAt(GuiGraphicsExtractor g,Minecraft c,String s,int pos,int[] rows,int color){
+ private static void textAt(GuiGraphicsExtractor g,Minecraft c,String id,String s,int pos,int[] rows,int color){
   int p=Math.floorMod(pos,4),w=c.font.width(s)+10,h=18,sw=c.getWindow().getGuiScaledWidth(),sh=c.getWindow().getGuiScaledHeight();
   int x=(p==1||p==3)?sw-w-7:7;
   int y=(p>=2)?sh-7-h-(rows[p]*20):7+(rows[p]*20);
+  if(ClientCore.CONFIG.hudX.containsKey(id)&&ClientCore.CONFIG.hudY.containsKey(id)){x=(int)(ClientCore.CONFIG.hudX.get(id)*sw);y=(int)(ClientCore.CONFIG.hudY.get(id)*sh);}
   g.fill(x,y,x+w,y+h,0xB80A1020);
   g.fill(x,y,x+2,y+h,0xFF9BFF45);
   g.text(c.font,s,x+6,y+5,color,true);
