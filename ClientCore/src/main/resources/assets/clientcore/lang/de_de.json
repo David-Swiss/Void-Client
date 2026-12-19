@@ -1,5 +1,10 @@
 {
- "key.clientcore.open_menu":"ClientCore öffnen",
- "key.clientcore.add_waypoint":"Aktuellen Wegpunkt speichern",
- "key.clientcore.toggle_hud":"ClientCore-HUD umschalten"
+ "key.category.clientcore.main":"Core Client",
+ "key.clientcore.open_menu":"Core Client öffnen",
+ "key.clientcore.open_waypoints":"Wegpunkte öffnen",
+ "key.clientcore.toggle_hud":"HUD umschalten",
+ "key.clientcore.zoom":"Zoom halten",
+ "key.clientcore.fullbright":"Fullbright umschalten",
+ "key.clientcore.crosshair":"Fadenkreuz umschalten",
+ "key.clientcore.open_inventory":"Inventarübersicht öffnen"
 }
