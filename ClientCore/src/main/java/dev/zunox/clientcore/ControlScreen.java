@@ -51,7 +51,8 @@ public final class ControlScreen extends Screen {
     private int maxScroll() {
         int rows = (count() + columns() - 1) / columns();
         int totalHeight = rows == 0 ? 0 : rows * rowStride() - GAP;
-        return Math.max(0, totalHeight - Math.max(0, contentBottom() - contentTop()));
+        int overflow = Math.max(0, totalHeight - Math.max(0, contentBottom() - contentTop()));
+        return overflow == 0 ? 0 : ((overflow + rowStride() - 1) / rowStride()) * rowStride();
     }
     private String pageTitle() {
         return switch(page) {
@@ -420,8 +421,9 @@ public final class ControlScreen extends Screen {
     @Override public boolean mouseScrolled(double mx, double my, double horizontal, double vertical) {
         if (mx >= left + 8 && mx <= left + panelW - 8
                 && my >= top + 48 && my <= top + panelH - 8) {
-            scroll = Math.max(0, Math.min(maxScroll(),
-                    scroll - (int)Math.round(vertical * rowStride())));
+            int steps = (int)Math.round(vertical);
+            if (steps == 0 && vertical != 0) steps = vertical > 0 ? 1 : -1;
+            scroll = Math.max(0, Math.min(maxScroll(), scroll - steps * rowStride()));
             return true;
         }
         return super.mouseScrolled(mx, my, horizontal, vertical);
