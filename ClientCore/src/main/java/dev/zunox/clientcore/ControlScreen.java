@@ -38,7 +38,7 @@ public final class ControlScreen extends Screen {
             case HUD -> 9;
             case VISUAL -> 3;
             case KEYBINDS -> 7;
-            case LAYOUT -> 8;
+            case LAYOUT -> 9;
             case SETTINGS -> 3;
         };
     }
@@ -60,7 +60,7 @@ public final class ControlScreen extends Screen {
             case HUD -> new String[]{"FPS Counter","CPS Counter","Keystrokes","Coordinates","Armor HUD","Biome","Direction","World Clock","HUD Master"}[i];
             case VISUAL -> new String[]{"Custom Crosshair","Zoom","Fullbright"}[i];
             case KEYBINDS -> new String[]{"Open Menu","Open Waypoints","Toggle HUD","Hold Zoom","Toggle Fullbright","Toggle Crosshair","Open Inventory"}[i];
-            case LAYOUT -> new String[]{"FPS Position","Coordinates Position","Biome Position","Armor Position","CPS Position","Keystrokes Position","Direction Position","Clock Position"}[i];
+            case LAYOUT -> new String[]{"FPS Position","Coordinates Position","Biome Position","Armor Position","CPS Position","Keystrokes Position","Direction Position","Clock Position","Open HUD Editor"}[i];
             case SETTINGS -> new String[]{"Reset HUD Modules","Reset Visual Modules","Reset All Keybinds"}[i];
         };
     }
@@ -90,6 +90,7 @@ public final class ControlScreen extends Screen {
                 ? "PRESS KEY  ·  ESC CANCEL" : m.getTranslatedKeyMessage().getString();
         }
         if (page == Page.LAYOUT) {
+            if(i==8) return "DRAG MODULES";
             int p = position(i);
             return new String[]{"TOP LEFT","TOP RIGHT","BOTTOM LEFT","BOTTOM RIGHT"}[Math.floorMod(p,4)];
         }
@@ -143,6 +144,7 @@ public final class ControlScreen extends Screen {
         } else if (page == Page.KEYBINDS) {
             waitingForKey = bindingId(i);
         } else if (page == Page.LAYOUT) {
+            if(i==8) { minecraft.setScreen(new HudEditorScreen()); return; }
             setPosition(i,(position(i)+1)%4);
         } else if (page == Page.SETTINGS) {
             if(i==0) {
