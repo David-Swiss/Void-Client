@@ -40,7 +40,10 @@ public final class HudEditorScreen extends Screen {
         int sh=Minecraft.getInstance().getWindow().getGuiScaledHeight();
         double x=ClientCore.CONFIG.hudX.getOrDefault(id, defaultX(index));
         double y=ClientCore.CONFIG.hudY.getOrDefault(id, defaultY(index));
-        return new int[]{(int)(x*sw),(int)(y*sh)};
+        int moduleW=moduleWidth(id,labels.get(id));
+        int safeX=Math.max(4,Math.min(Math.max(4,sw-moduleW-4),(int)(x*sw)));
+        int safeY=Math.max(4,Math.min(Math.max(4,sh-22),(int)(y*sh)));
+        return new int[]{safeX,safeY};
     }
     private double defaultX(int i) { return (i%2==1)?0.78:0.02; }
     private double defaultY(int i) { return 0.04+(i/2)*0.095; }
