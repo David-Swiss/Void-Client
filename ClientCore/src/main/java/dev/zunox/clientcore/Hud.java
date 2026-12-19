@@ -2,20 +2,38 @@ package dev.zunox.clientcore;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.network.chat.Component;
 import java.util.Locale;
+import org.lwjgl.glfw.GLFW;
 
 public final class Hud {
  private Hud(){}
- public static void render(GuiGraphicsExtractor g, net.minecraft.client.DeltaTracker delta){
+ public static void render(GuiGraphicsExtractor g,net.minecraft.client.DeltaTracker delta){
   Minecraft c=Minecraft.getInstance();
-  if(ClientCore.CONFIG==null||!ClientCore.CONFIG.hudEnabled||c.player==null||c.level==null||c.gui.hud.isHidden())return;
-  var cfg=ClientCore.CONFIG;int rows=(cfg.showFps?1:0)+(cfg.showCoords?1:0)+(cfg.showBiome?1:0)+(cfg.showArmor?1:0);
-  if(rows==0)return;int x=9,y=9;g.fill(5,5,195,13+rows*12,0x990A1020);
-  if(cfg.showFps){line(g,c,"FPS  "+c.getFps(),x,y,0xFF8CFFB2);y+=12;}
-  if(cfg.showCoords){line(g,c,String.format(Locale.ROOT,"XYZ  %.1f %.1f %.1f",c.player.getX(),c.player.getY(),c.player.getZ()),x,y,0xFFE8EDF5);y+=12;}
-  if(cfg.showBiome){String b=c.level.getBiome(c.player.blockPosition()).unwrapKey().map(k->k.location().getPath()).orElse("unknown");line(g,c,"BIOME  "+b,x,y,0xFFE8EDF5);y+=12;}
-  if(cfg.showArmor)line(g,c,"ARMOR  "+c.player.getArmorValue(),x,y,0xFFE8EDF5);
+  if(ClientCore.CONFIG==null||c.player==null||c.level==null||c.gui.hud.isHidden())return;
+  var cfg=ClientCore.CONFIG;
+  int rows=(cfg.hudEnabled&&cfg.showFps?1:0)+(cfg.hudEnabled&&cfg.showCoords?1:0)+(cfg.hudEnabled&&cfg.showBiome?1:0)+(cfg.hudEnabled&&cfg.showArmor?1:0)+(cfg.hudEnabled&&cfg.showCps?1:0)+(cfg.hudEnabled&&cfg.showKeystrokes?1:0);
+  if(rows>0){int x=9,y=9;g.fill(5,5,220,13+rows*12,0xB20A1020);
+   if(cfg.showFps&&cfg.hudEnabled){line(g,c,"FPS  "+c.getFps(),x,y,0xFF9BFF45);y+=12;}
+   if(cfg.showCoords&&cfg.hudEnabled){line(g,c,String.format(Locale.ROOT,"XYZ  %.1f %.1f %.1f",c.player.getX(),c.player.getY(),c.player.getZ()),x,y,0xFFE8EDF5);y+=12;}
+   if(cfg.showBiome&&cfg.hudEnabled){String b=c.level.getBiome(c.player.blockPosition()).unwrapKey().map(k->k.location().getPath()).orElse("unknown");line(g,c,"BIOME  "+b,x,y,0xFFE8EDF5);y+=12;}
+   if(cfg.showArmor&&cfg.hudEnabled){line(g,c,"ARMOR  "+c.player.getArmorValue(),x,y,0xFFE8EDF5);y+=12;}
+   if(cfg.showCps&&cfg.hudEnabled){line(g,c,"CPS  L "+ClientCore.leftCps+"  R "+ClientCore.rightCps,x,y,0xFFE8EDF5);y+=12;}
+   if(cfg.showKeystrokes&&cfg.hudEnabled)drawKeys(g,c, x,y);
+  }
+  if(cfg.customCrosshair&&c.options.getCameraType().isFirstPerson()&&!c.gui.hud.isHidden()){
+   int cx=c.getWindow().getGuiScaledWidth()/2,cy=c.getWindow().getGuiScaledHeight()/2;
+   g.fill(cx-7,cy,cx-3,cy+1,0xFF9BFF45);g.fill(cx+4,cy,cx+8,cy+1,0xFF9BFF45);
+   g.fill(cx,cy-7,cx+1,cy-3,0xFF9BFF45);g.fill(cx,cy+4,cx+1,cy+8,0xFF9BFF45);
+  }
+ }
+ private static void drawKeys(GuiGraphicsExtractor g,Minecraft c,int x,int y){
+  long w=c.getWindow().getWindow();
+  boolean a=GLFW.glfwGetKey(w,GLFW.GLFW_KEY_A)==GLFW.GLFW_PRESS;
+  boolean s=GLFW.glfwGetKey(w,GLFW.GLFW_KEY_S)==GLFW.GLFW_PRESS;
+  boolean d=GLFW.glfwGetKey(w,GLFW.GLFW_KEY_D)==GLFW.GLFW_PRESS;
+  boolean forward=GLFW.glfwGetKey(w,GLFW.GLFW_KEY_W)==GLFW.GLFW_PRESS;
+  boolean jump=GLFW.glfwGetKey(w,GLFW.GLFW_KEY_SPACE)==GLFW.GLFW_PRESS;
+  line(g,c,"KEYS  "+(forward?"[W]":" W ")+(a?"[A]":" A ")+(s?"[S]":" S ")+(d?"[D]":" D ")+(jump?"[SPACE]":" SPACE"),x,y,0xFF9BFF45);
  }
  private static void line(GuiGraphicsExtractor g,Minecraft c,String s,int x,int y,int color){g.text(c.font,s,x,y,color,true);}
 }
