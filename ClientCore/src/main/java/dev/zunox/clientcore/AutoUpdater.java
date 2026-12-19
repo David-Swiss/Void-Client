@@ -106,14 +106,29 @@ final class AutoUpdater {
   long pid=ProcessHandle.current().pid();
   if(System.getProperty("os.name").toLowerCase().contains("win")){
    Path script=target.resolveSibling("core-client-update.ps1");
-   String body="$ErrorActionPreference = 'Stop'\n$gamePid = "+pid+"\n$pending = '"+ps(pending.toString())+"'\n$target = '"+ps(target.toString())+"'\n"+
+   String backup=ps(target.resolveSibling(target.getFileName()+".backup").toString());
+   String body="$ErrorActionPreference = 'Stop'\n$gamePid = "+pid+"\n$pending = '"+ps(pending.toString())+"'\n$target = '"+ps(target.toString())+"'\n$backup = '"+backup+"'\n"+
     "while (Get-Process -Id $gamePid -ErrorAction SilentlyContinue) { Start-Sleep -Seconds 2 }\n"+
-    "Move-Item -LiteralPath $pending -Destination $target -Force\nRemove-Item -LiteralPath $PSCommandPath -Force\n";
+    "for ($attempt = 0; $attempt -lt 30; $attempt++) {\n"+
+    "  try {\n"+
+    "    if (Test-Path -LiteralPath $target) { Copy-Item -LiteralPath $target -Destination $backup -Force }\n"+
+    "    Move-Item -LiteralPath $pending -Destination $target -Force\n"+
+    "    if (Test-Path -LiteralPath $backup) { Remove-Item -LiteralPath $backup -Force }\n"+
+    "    Remove-Item -LiteralPath $PSCommandPath -Force; exit 0\n"+
+    "  } catch { Start-Sleep -Seconds 2 }\n"+
+    "}\n"+
+    "if ((Test-Path -LiteralPath $backup) -and -not (Test-Path -LiteralPath $target)) { Move-Item -LiteralPath $backup -Destination $target -Force }\n"+
+    "exit 1\n";
    Files.writeString(script,body);
    new ProcessBuilder("powershell.exe","-NoProfile","-ExecutionPolicy","Bypass","-WindowStyle","Hidden","-File",script.toString())
     .redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start();
   }else{
-   String command="while kill -0 "+pid+" 2>/dev/null; do sleep 2; done; mv -f -- \"$1\" \"$2\"";
+   String command="while kill -0 "+pid+" 2>/dev/null; do sleep 2; done; "+
+    "backup=\"$2.backup\"; for attempt in $(seq 1 30); do "+
+    "cp -f -- \"$2\" \"$backup\" 2>/dev/null || true; "+
+    "if mv -f -- \"$1\" \"$2\"; then rm -f -- \"$backup\"; exit 0; fi; "+
+    "sleep 2; done; "+
+    "if [ ! -e \"$2\" ] && [ -e \"$backup\" ]; then mv -- \"$backup\" \"$2\"; fi; exit 1";
    new ProcessBuilder("sh","-c",command,"core-client-updater",pending.toString(),target.toString())
     .redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start();
   }
