@@ -23,13 +23,13 @@ import java.util.regex.Pattern;
 final class AutoUpdater {
  private static final String RELEASE_API="https://api.github.com/repos/David-Swiss/Void-Client/releases/latest";
  private static final HttpClient HTTP=HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(12)).build();
- private static final AtomicBoolean STARTED=new AtomicBoolean();
+ private static final AtomicBoolean STARTED=new AtomicBoolean();\n private static final AtomicBoolean STAGED=new AtomicBoolean();
  private static final AtomicReference<String> MESSAGE=new AtomicReference<>();
  private static final Pattern BUILD=Pattern.compile("build-(\\d+)");
  private AutoUpdater(){}
  static void start(){
   if(!STARTED.compareAndSet(false,true))return;
-  Thread worker=new Thread(AutoUpdater::checkAndStage,"CoreClient-Updater");
+  Thread worker=new Thread(()->{\n   while(!Thread.currentThread().isInterrupted()){\n    if(!STAGED.get())checkAndStage();\n    try{Thread.sleep(Duration.ofMinutes(30).toMillis());}catch(InterruptedException e){Thread.currentThread().interrupt();return;}\n   }\n  },"CoreClient-Updater");
   worker.setDaemon(true);
   worker.start();
  }
