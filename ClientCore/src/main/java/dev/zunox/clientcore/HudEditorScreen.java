@@ -21,7 +21,6 @@ public final class HudEditorScreen extends Screen {
 
     private final Map<String,String> labels = new LinkedHashMap<>();
     private String selected;
-    private int dragOffsetX, dragOffsetY;
 
     public HudEditorScreen() {
         super(Component.literal("Core Client HUD Editor"));
@@ -112,8 +111,6 @@ public final class HudEditorScreen extends Screen {
             int w=moduleWidth(entry.getKey(),entry.getValue());
             if(event.x()>=p[0]&&event.x()<=p[0]+w&&event.y()>=p[1]&&event.y()<=p[1]+moduleHeight(entry.getKey())) {
                 selected=entry.getKey();
-                dragOffsetX=(int)event.x()-p[0];
-                dragOffsetY=(int)event.y()-p[1];
                 return true;
             }
         }
