@@ -1,0 +1,110 @@
+package dev.zunox.clientcore;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
+import net.fabricmc.loader.api.FabricLoader;
+
+import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.security.MessageDigest;
+import java.time.Duration;
+import java.util.HexFormat;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+final class AutoUpdater {
+ private static final String RELEASE_API="https://api.github.com/repos/David-Swiss/Void-Client/releases/latest";
+ private static final HttpClient HTTP=HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(12)).build();
+ private static final AtomicBoolean STARTED=new AtomicBoolean();
+ private static final AtomicReference<String> MESSAGE=new AtomicReference<>();
+ private static final Pattern BUILD=Pattern.compile("build-(\\d+)");
+ private AutoUpdater(){}
+
+ static void start(){
+  if(!STARTED.compareAndSet(false,true))return;
+  Thread worker=new Thread(AutoUpdater::checkAndStage,"CoreClient-Updater");
+  worker.setDaemon(true);
+  worker.start();
+ }
+
+ static void tick(Minecraft client){
+  String message=MESSAGE.getAndSet(null);
+  if(message!=null&&client.player!=null)client.player.displayClientMessage(Component.literal("[Core Client] "+message),false);
+ }
+
+ private static void checkAndStage(){
+  try{
+   HttpRequest request=HttpRequest.newBuilder(URI.create(RELEASE_API)).timeout(Duration.ofSeconds(20))
+    .header("Accept","application/vnd.github+json").header("User-Agent","Core-Client-Updater").GET().build();
+   HttpResponse<String> response=HTTP.send(request,HttpResponse.BodyHandlers.ofString());
+   if(response.statusCode()!=200)throw new IOException("GitHub release API returned HTTP "+response.statusCode());
+   JsonObject release=JsonParser.parseString(response.body()).getAsJsonObject();
+   String tag=release.get("tag_name").getAsString();
+   Matcher matcher=BUILD.matcher(tag);
+   if(!matcher.matches())return;
+   int latest=Integer.parseInt(matcher.group(1));
+   String installed=FabricLoader.getInstance().getModContainer("clientcore").orElseThrow().getMetadata().getVersion().getFriendlyString();
+   int current=versionBuild(installed);
+   if(latest<=current)return;
+   if(!release.has("assets")||!release.get("assets").isJsonArray())throw new IOException("Release has no assets");
+   JsonObject asset=null;
+   for(var item:release.getAsJsonArray("assets")){
+    JsonObject candidate=item.getAsJsonObject();
+    if(candidate.has("name")&&candidate.get("name").getAsString().endsWith(".jar")){asset=candidate;break;}
+   }
+   if(asset==null)throw new IOException("Release JAR not found");
+   String digest=asset.has("digest")&&!asset.get("digest").isJsonNull()?asset.get("digest").getAsString():"";
+   if(!digest.startsWith("sha256:"))throw new IOException("Release has no SHA-256 checksum; update was not installed");
+   String url=asset.get("browser_download_url").getAsString();
+   if(!url.startsWith("https://github.com/David-Swiss/Void-Client/releases/download/"))throw new IOException("Unexpected update URL");
+   Path target=Path.of(ClientCore.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+   if(!Files.isRegularFile(target)||!target.toString().toLowerCase().endsWith(".jar"))throw new IOException("Could not locate installed mod JAR");
+   Path pending=target.resolveSibling(target.getFileName()+".pending");
+   HttpRequest download=HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofMinutes(2))
+    .header("User-Agent","Core-Client-Updater").GET().build();
+   HttpResponse<byte[]> file=HTTP.send(download,HttpResponse.BodyHandlers.ofByteArray());
+   if(file.statusCode()!=200)throw new IOException("JAR download returned HTTP "+file.statusCode());
+   String actual="sha256:"+HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(file.body()));
+   if(!MessageDigest.isEqual(actual.getBytes(java.nio.charset.StandardCharsets.US_ASCII),digest.getBytes(java.nio.charset.StandardCharsets.US_ASCII)))
+    throw new IOException("SHA-256 verification failed");
+   Files.write(pending,file.body());
+   launchInstaller(target,pending);
+   MESSAGE.set("Update "+tag+" ist geladen und geprüft. Bitte Minecraft vollständig beenden; die Mod wird dann ersetzt.");
+  }catch(Exception e){
+   ClientCore.LOG.warn("Core Client update check failed: {}",e.toString());
+  }
+ }
+
+ private static int versionBuild(String version){
+  String[] parts=version.split("[.+-]");
+  try{return parts.length>=3?Integer.parseInt(parts[2]):0;}catch(NumberFormatException e){return 0;}
+ }
+
+ private static void launchInstaller(Path target,Path pending)throws IOException{
+  long pid=ProcessHandle.current().pid();
+  if(System.getProperty("os.name").toLowerCase().contains("win")){
+   Path script=target.resolveSibling("core-client-update.ps1");
+   String body="$ErrorActionPreference = 'Stop'\n$gamePid = "+pid+"\n$pending = '"+ps(pending.toString())+"'\n$target = '"+ps(target.toString())+"'\n"+
+    "while (Get-Process -Id $gamePid -ErrorAction SilentlyContinue) { Start-Sleep -Seconds 2 }\n"+
+    "Move-Item -LiteralPath $pending -Destination $target -Force\nRemove-Item -LiteralPath $PSCommandPath -Force\n";
+   Files.writeString(script,body);
+   new ProcessBuilder("powershell.exe","-NoProfile","-ExecutionPolicy","Bypass","-WindowStyle","Hidden","-File",script.toString())
+    .redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start();
+  }else{
+   String command="while kill -0 "+pid+" 2>/dev/null; do sleep 2; done; mv -f -- "$1" "$2"";
+   new ProcessBuilder("sh","-c",command,"core-client-updater",pending.toString(),target.toString())
+    .redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start();
+  }
+ }
+ private static String ps(String value){return value.replace("'","''");}
+}
