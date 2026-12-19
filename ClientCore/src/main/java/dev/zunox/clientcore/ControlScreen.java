@@ -25,7 +25,8 @@ public final class ControlScreen extends Screen {
         addRenderableWidget(nav("HUD", Page.HUD, left + 16, top + 92, sideW - 32));
         addRenderableWidget(nav("VISUAL", Page.VISUAL, left + 16, top + 138, sideW - 32));
         addRenderableWidget(nav("KEYBINDS", Page.KEYBINDS, left + 16, top + 184, sideW - 32));
-        addRenderableWidget(nav("HUD LAYOUT", Page.LAYOUT, left + 16, top + 276, sideW - 32));\n        addRenderableWidget(nav("SETTINGS", Page.SETTINGS, left + 16, top + 322, sideW - 32));
+        addRenderableWidget(nav("HUD LAYOUT", Page.LAYOUT, left + 16, top + 276, sideW - 32));
+        addRenderableWidget(nav("SETTINGS", Page.SETTINGS, left + 16, top + 322, sideW - 32));
         addRenderableWidget(Button.builder(Component.literal("CLOSE  ×"), b -> onClose())
             .bounds(left + 18, top + panelH - 48, sideW - 36, 28).build());
 
@@ -54,7 +55,16 @@ public final class ControlScreen extends Screen {
             addKeybind("Toggle Fullbright", "fullbright", ClientCore.fullbright, contentX, top + 284, contentW);
             addKeybind("Toggle Crosshair", "crosshair", ClientCore.crosshair, contentX, top + 330, contentW);
             addKeybind("Open Inventory", "inventory", ClientCore.inventory, contentX, top + 376, contentW);
-        } else {
+        } else if (page == Page.LAYOUT) {
+            addPosition("FPS", "fpsPos", contentX, top + 104, contentW);
+            addPosition("Coordinates", "coordsPos", contentX, top + 140, contentW);
+            addPosition("Biome", "biomePos", contentX, top + 176, contentW);
+            addPosition("Armor", "armorPos", contentX, top + 212, contentW);
+            addPosition("CPS", "cpsPos", contentX, top + 248, contentW);
+            addPosition("Keystrokes", "keysPos", contentX, top + 284, contentW);
+            addPosition("Direction", "directionPos", contentX, top + 320, contentW);
+            addPosition("World Clock", "clockPos", contentX, top + 356, contentW);
+        } else if (page == Page.SETTINGS) {
             addRenderableWidget(Button.builder(Component.literal("RESET HUD MODULES"), b -> {
                 ClientCore.CONFIG.hudEnabled = true;
                 ClientCore.CONFIG.showFps = true;
@@ -195,6 +205,8 @@ public final class ControlScreen extends Screen {
             card(g, cx, top + 183, (cw - 14) / 2, 60);
         } else if (page == Page.KEYBINDS) {
             for (int i = 0; i < 7; i++) card(g, cx, top + 94 + i * 46, cw, 42);
+        } else if (page == Page.LAYOUT) {
+            for (int i = 0; i < 8; i++) card(g, cx, top + 100 + i * 36, cw, 30);
         } else {
             for (int i = 0; i < 3; i++) card(g, cx, top + 106 + i * 42, cw, 34);
         }
