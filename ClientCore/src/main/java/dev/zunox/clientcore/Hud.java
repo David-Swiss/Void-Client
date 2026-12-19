@@ -39,7 +39,7 @@ public final class Hud {
    g.fill(cx,cy-7,cx+1,cy-3,0xFF9BFF45);g.fill(cx,cy+4,cx+1,cy+8,0xFF9BFF45);
   }
  }
- private static String biomeName(Minecraft c){return c.level.getBiome(c.player.blockPosition()).unwrapKey().map(k->{String s=k.location().getPath();return s.replace("_"," ");}).orElse("unknown");}
+ private static String biomeName(Minecraft c){return c.level.getBiome(c.player.blockPosition()).unwrapKey().map(k->{String s=k.toString();int separator=s.lastIndexOf(" / ");if(separator>=0)s=s.substring(separator+3);if(s.endsWith("]"))s=s.substring(0,s.length()-1);int namespace=s.indexOf(':');if(namespace>=0)s=s.substring(namespace+1);return s.replace("_"," ");}).orElse("unknown");}
  private static String keyLabel(net.minecraft.client.KeyMapping key){return key.getTranslatedKeyMessage().getString();}
  private static void drawKeys(GuiGraphicsExtractor g,Minecraft c,int x,int y){
   var o=c.options;
