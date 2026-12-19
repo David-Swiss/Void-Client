@@ -41,7 +41,7 @@ public final class ControlScreen extends Screen {
             addToggle("HUD Master", "Show or hide the HUD", () -> ClientCore.CONFIG.hudEnabled, v -> ClientCore.CONFIG.hudEnabled = v, contentX + cardW + 14, top + 245, cardW);
             addToggle("Biome", "Current biome name", () -> ClientCore.CONFIG.showBiome, v -> ClientCore.CONFIG.showBiome = v, contentX, top + 315, cardW);
             addToggle("Direction", "Facing direction", () -> ClientCore.CONFIG.showDirection, v -> ClientCore.CONFIG.showDirection = v, contentX + cardW + 14, top + 315, cardW);
-            addToggle("World Clock", "Show in-game time", () -> ClientCore.CONFIG.showClock, v -> ClientCore.CONFIG.showClock = v, contentX, top + 385, cardW);
+            addToggle("World Clock", "Show in-game time", () -> ClientCore.CONFIG.showClock, v -> ClientCore.CONFIG.showClock = v, contentX, top + 370, cardW);
         } else if (page == Page.VISUAL) {
             addToggle("Custom Crosshair", "Personalize your crosshair", () -> ClientCore.CONFIG.customCrosshair, v -> ClientCore.CONFIG.customCrosshair = v, contentX, top + 112, cardW);
             addToggle("Zoom", "Hold your zoom key to zoom", () -> ClientCore.CONFIG.zoomEnabled, v -> ClientCore.CONFIG.zoomEnabled = v, contentX + cardW + 14, top + 112, cardW);
