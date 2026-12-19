@@ -352,27 +352,30 @@ public final class ControlScreen extends Screen {
             int actual=visibleItems().get(i);
             int col=i%cols,row=i/cols;
             int x=contentLeft()+col*(cw+9), y=contentTop()+row*(ROW_H+GAP)-scroll;
-            if(y<contentTop()||y+ROW_H>contentBottom()) continue;
+            if(y+ROW_H<=contentTop()||y>=contentBottom()) continue;
+            int clippedTop=Math.max(y,contentTop()),clippedBottom=Math.min(y+ROW_H,contentBottom());
             boolean hover=mx>=x&&mx<=x+cw&&my>=y&&my<=y+ROW_H&&my>=contentTop()&&my<=contentBottom();
-            g.fill(x,y,x+cw,y+ROW_H,hover?0xFF1C3041:0xFF132231);
-            g.fill(x,y,x+cw,y+1,0xFF2A3B4B);
-            g.fill(x,y,x+3,y+ROW_H,0xFF7DD957);
+            g.fill(x,clippedTop,x+cw,clippedBottom,hover?0xFF1C3041:0xFF132231);
+            g.fill(x,clippedTop,x+cw,Math.min(clippedBottom,y+1),0xFF2A3B4B);
+            g.fill(x,clippedTop,x+3,clippedBottom,0xFF7DD957);
             String title=fitText(itemName(actual),Math.max(40,cw-82));
-            g.text(font,title,x+14,y+13,0xFFF0F4F8,true);
+            if(y+13>=contentTop()&&y+22<=contentBottom())g.text(font,title,x+14,y+13,0xFFF0F4F8,true);
             String description=itemDescription(actual);
             description=fitText(description,Math.max(40,cw-30));
-            g.text(font,description,x+14,y+34,0xFF91A2B3,false);
+            if(y+34>=contentTop()&&y+43<=contentBottom())g.text(font,description,x+14,y+34,0xFF91A2B3,false);
             String value=fitText(itemValue(actual),Math.max(40,cw-38));
             boolean on=(page==Page.HUD||page==Page.VISUAL)&&itemEnabled(actual);
-            if(page==Page.HUD||page==Page.VISUAL) {
-                int tx=x+cw-48, ty=y+12;
-                g.fill(tx,ty,tx+34,ty+18,on?0xFF315B3B:0xFF344252);
-                g.fill(on?tx+18:tx+2,ty+2,on?tx+32:tx+16,ty+16,on?0xFF9BFF45:0xFF9BAABD);
-                g.text(font,on?"ON":"OFF",tx-26,ty+5,on?0xFF9BFF45:0xFF8292A2,true);
-            } else {
-                int valueW=font.width(value);
-                g.fill(x+cw-valueW-22,y+12,x+cw-10,y+31,0xFF263746);
-                g.text(font,value,x+cw-valueW-16,y+18,0xFF9BFF45,true);
+            if(y+12>=contentTop()&&y+31<=contentBottom()){
+                if(page==Page.HUD||page==Page.VISUAL) {
+                    int tx=x+cw-48, ty=y+12;
+                    g.fill(tx,ty,tx+34,ty+18,on?0xFF315B3B:0xFF344252);
+                    g.fill(on?tx+18:tx+2,ty+2,on?tx+32:tx+16,ty+16,on?0xFF9BFF45:0xFF9BAABD);
+                    g.text(font,on?"ON":"OFF",tx-26,ty+5,on?0xFF9BFF45:0xFF8292A2,true);
+                } else {
+                    int valueW=font.width(value);
+                    g.fill(x+cw-valueW-22,y+12,x+cw-10,y+31,0xFF263746);
+                    g.text(font,value,x+cw-valueW-16,y+18,0xFF9BFF45,true);
+                }
             }
         }
         int rowsHeight=rows*(ROW_H+GAP), viewH=contentBottom()-contentTop();
