@@ -12,6 +12,7 @@ import java.util.Locale;
 
 public final class Hud {
  private static final float TEXT_SCALE=0.76f;
+ private static final int[] FRAME_ROWS=new int[4];
  private static String cachedBiome="unknown";
  private static long biomeRefreshNanos;
  private static List<String> cachedEffectLines=List.of();
@@ -32,14 +33,15 @@ public final class Hud {
   if(ClientCore.CONFIG==null||c.player==null||c.level==null||c.gui.hud.isHidden())return;
   var cfg=ClientCore.CONFIG;
   if(cfg.hudEnabled){
-   int[] rows=new int[4];
+   int[] rows=FRAME_ROWS;
+  rows[0]=rows[1]=rows[2]=rows[3]=0;
    if(cfg.showFps)textAt(g,c,"fps","FPS "+c.getFps(),cfg.fpsPos,rows,0xFF9BFF45);
    if(cfg.showFpsGraph)fpsGraph(g,c,cfg.fpsPos,rows);
-   if(cfg.showCoords)textAt(g,c,"coords",String.format(Locale.ROOT,"XYZ %.0f %.0f %.0f",c.player.getX(),c.player.getY(),c.player.getZ()),cfg.coordsPos,rows,0xFFE8EDF5);
+   if(cfg.showCoords)textAt(g,c,"coords","XYZ "+Math.round(c.player.getX())+" "+Math.round(c.player.getY())+" "+Math.round(c.player.getZ()),cfg.coordsPos,rows,0xFFE8EDF5);
    if(cfg.showBiome)textAt(g,c,"biome","BIO "+biomeName(c),cfg.biomePos,rows,0xFFE8EDF5);
    if(cfg.showArmor)textAt(g,c,"armor","ARM "+c.player.getArmorValue(),cfg.armorPos,rows,0xFFE8EDF5);
    if(cfg.showDirection)textAt(g,c,"direction","DIR "+c.player.getDirection().getName().toUpperCase(Locale.ROOT),cfg.directionPos,rows,0xFFE8EDF5);
-   if(cfg.showClock){long t=Math.floorMod(c.level.getGameTime()+6000L,24000L);textAt(g,c,"clock",String.format(Locale.ROOT,"TIME %02d:%02d",t/1000,(t%1000)*60/1000),cfg.clockPos,rows,0xFFE8EDF5);}
+   if(cfg.showClock){long t=Math.floorMod(c.level.getGameTime()+6000L,24000L);textAt(g,c,"clock","TIME "+twoDigits((int)(t/1000))+":"+twoDigits((int)((t%1000)*60/1000)),cfg.clockPos,rows,0xFFE8EDF5);}
    if(cfg.showPing){
     var connection=c.getConnection();
     var info=connection==null?null:connection.getPlayerInfo(c.player.getUUID());
@@ -48,13 +50,13 @@ public final class Hud {
    }
    if(cfg.showDurability)textAt(g,c,"durability",durabilitySummary(c),cfg.durabilityPos,rows,0xFFE8EDF5);
    if(cfg.showEffects)effectsAt(g,c,cfg.effectsPos,rows);
-   if(cfg.showSpeed){var velocity=c.player.getDeltaMovement();double speed=Math.sqrt(velocity.x*velocity.x+velocity.z*velocity.z)*20.0;textAt(g,c,"speed",String.format(Locale.ROOT,"SPEED %.2f b/s",speed),cfg.speedPos,rows,0xFFE8EDF5);}
+   if(cfg.showSpeed){var velocity=c.player.getDeltaMovement();double speed=Math.sqrt(velocity.x*velocity.x+velocity.z*velocity.z)*20.0;textAt(g,c,"speed","SPEED "+twoDigits((int)(speed*100)/100)+"."+twoDigits((int)(speed*100)%100)+" b/s",cfg.speedPos,rows,0xFFE8EDF5);}
    if(cfg.showSprint)textAt(g,c,"sprint",c.player.isSprinting()?"SPRINT ON":"SPRINT OFF",cfg.sprintPos,rows,0xFFE8EDF5);
    if(cfg.showSneak)textAt(g,c,"sneak",c.player.isCrouching()?"SNEAK ON":"SNEAK OFF",cfg.sneakPos,rows,0xFFE8EDF5);
    if(cfg.showDimension){String dimension=c.level.dimension().identifier().getPath().replace('_',' ').toUpperCase(Locale.ROOT);textAt(g,c,"dimension","DIM "+dimension,cfg.dimensionPos,rows,0xFFE8EDF5);}
    if(cfg.showLight){int light=c.level.getMaxLocalRawBrightness(c.player.blockPosition());textAt(g,c,"light","LIGHT "+light+"/15",cfg.lightPos,rows,0xFFE8EDF5);}
    if(cfg.showMemory){Runtime r=Runtime.getRuntime();long used=(r.totalMemory()-r.freeMemory())/1_048_576L;long max=r.maxMemory()/1_048_576L;textAt(g,c,"memory",String.format(Locale.ROOT,"RAM %d / %d MB",used,max),cfg.memoryPos,rows,0xFFE8EDF5);}
-   if(cfg.showSessionTime){long seconds=Math.max(0,(System.nanoTime()-ClientCore.SESSION_START_NANOS)/1_000_000_000L);textAt(g,c,"session",String.format(Locale.ROOT,"SESSION %02d:%02d:%02d",seconds/3600,(seconds%3600)/60,seconds%60),cfg.sessionPos,rows,0xFFE8EDF5);}
+   if(cfg.showSessionTime){long seconds=Math.max(0,(System.nanoTime()-ClientCore.SESSION_START_NANOS)/1_000_000_000L);textAt(g,c,"session","SESSION "+twoDigits((int)(seconds/3600))+":"+twoDigits((int)((seconds%3600)/60))+":"+twoDigits((int)(seconds%60)),cfg.sessionPos,rows,0xFFE8EDF5);}
    if(cfg.showKeystrokes)keysAt(g,c,cfg.keysPos,rows);
   }
   if(cfg.customCrosshair&&c.options.getCameraType().isFirstPerson()){
@@ -186,6 +188,7 @@ public final class Hud {
   }
   rows[p]+=Math.max(1,(height+19)/20);
  }
+ private static String twoDigits(int value){return value<10?"0"+Math.max(0,value):Integer.toString(value);}
  private static String fit(Minecraft c,String value,int maxWidth){
   String result=value;
   while(!result.isEmpty()&&c.font.width(result)*TEXT_SCALE>maxWidth)result=result.substring(0,result.length()-1);
