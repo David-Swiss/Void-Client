@@ -10,6 +10,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 public final class InventoryScreen extends Screen {
+ private int scroll;
  public InventoryScreen(){super(Component.literal("Inventory overview"));}
  @Override protected void init(){
   int x=width/2-140,y=height/2+65;
@@ -20,10 +21,32 @@ public final class InventoryScreen extends Screen {
   g.text(font,"INVENTORY OVERVIEW",x+12,y+10,0xFF8CFFB2,true);
   Minecraft c=Minecraft.getInstance();if(c.player!=null){Map<String,Integer> items=new LinkedHashMap<>();
    for(int i=0;i<c.player.getInventory().getContainerSize();i++){ItemStack stack=c.player.getInventory().getItem(i);if(!stack.isEmpty())items.merge(stack.getHoverName().getString(),stack.getCount(),Integer::sum);}
-   int row=y+36,count=0;for(var e:items.entrySet()){if(count++==10)break;g.text(font,e.getKey()+"  x"+e.getValue(),x+12,row,0xFFE8EDF5,true);row+=14;}
+   int row=y+36,index=0,shown=0;
+   for(var e:items.entrySet()){
+    if(index++<scroll)continue;
+    if(shown++==10)break;
+    g.text(font,e.getKey()+"  x"+e.getValue(),x+12,row,0xFFE8EDF5,true);row+=14;
+   }
    if(items.isEmpty())g.text(font,"Your main inventory is empty.",x+12,row,0xFFB7C2D5,true);
+   else if(items.size()>10)g.text(font,"Showing "+(scroll+1)+"-"+Math.min(items.size(),scroll+10)+" of "+items.size()+"  ·  scroll",x+12,y+203,0xFF9AA9BA,false);
   }
   super.extractRenderState(g,mx,my,delta);
+ }
+ @Override public boolean mouseScrolled(double mx,double my,double horizontal,double vertical){
+  if(mx>=width/2-160&&mx<=width/2+160&&my>=height/2-115&&my<=height/2+105){
+   Minecraft c=Minecraft.getInstance();
+   if(c.player!=null){
+    Map<String,Integer> items=new LinkedHashMap<>();
+    for(int i=0;i<c.player.getInventory().getContainerSize();i++){
+     ItemStack stack=c.player.getInventory().getItem(i);
+     if(!stack.isEmpty())items.merge(stack.getHoverName().getString(),stack.getCount(),Integer::sum);
+    }
+    int max=Math.max(0,items.size()-10);
+    scroll=Math.max(0,Math.min(max,scroll-(int)Math.round(vertical)));
+   }
+   return true;
+  }
+  return super.mouseScrolled(mx,my,horizontal,vertical);
  }
  @Override public boolean isPauseScreen(){return false;}
 }
