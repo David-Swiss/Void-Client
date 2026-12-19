@@ -55,7 +55,10 @@ public final class ClientCore implements ClientModInitializer {
    updateClicks(client);
    updateVisuals(client);
   });
-  HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, vanilla -> (graphics, tracker) -> {\n   if(CONFIG==null || !CONFIG.customCrosshair) vanilla.render(graphics,tracker);\n  });\n  HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR,Identifier.fromNamespaceAndPath("clientcore","hud"),Hud::render);
+  HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, vanilla -> (graphics, tracker) -> {
+   if(CONFIG==null || !CONFIG.customCrosshair) vanilla.render(graphics,tracker);
+  });
+  HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR,Identifier.fromNamespaceAndPath("clientcore","hud"),Hud::render);
   LOG.info("Core Client initialized");
  }
  private KeyMapping register(String name,int key){return KeyMappingHelper.registerKeyMapping(new KeyMapping(name,InputConstants.Type.KEYBOARD,key,CATEGORY));}
