@@ -17,7 +17,7 @@ public final class ControlScreen extends Screen {
     private int nextPreset = 0;
     private int confirmResetIndex = -1;
     private static final float TEXT_SCALE = 0.82f;
-    private static final int GAP = 9;
+    private static final int GAP = 10;
 
     public ControlScreen() { super(Component.literal("Core Client")); }
 
@@ -39,14 +39,14 @@ public final class ControlScreen extends Screen {
     private int sidebarNavTop() { return top + (tinyHeight() ? 56 : compactHeight() ? 58 : 82); }
     private int sidebarStep() { return tinyHeight() ? 20 : compactHeight() ? 28 : 39; }
     private int sidebarItemHeight() { return tinyHeight() ? 18 : compactHeight() ? 24 : 33; }
-    private int rowHeight() { return tinyHeight() ? 52 : compactHeight() ? 62 : 70; }
+    private int rowHeight() { return tinyHeight() ? 46 : compactHeight() ? 54 : 60; }
     private int rowStride() { return rowHeight() + GAP; }
     private int searchTop() { return top + (tinyHeight() ? 67 : compactHeight() ? 82 : 98); }
-    private int contentTop() { return top + (tinyHeight() ? 105 : compactHeight() ? 122 : 145); }
+    private int contentTop() { return top + (tinyHeight() ? 96 : compactHeight() ? 112 : 132); }
     private int contentLeft() { return left + sidebarWidth() + (compactSidebar() ? 10 : 18); }
     private int contentRight() { return left + panelW - (compactSidebar() ? 12 : 24); }
     private int contentBottom() { return top + panelH - (tinyHeight() ? 8 : compactHeight() ? 18 : 48); }
-    private int columns() { return contentRight() - contentLeft() >= 820 ? 2 : 1; }
+    private int columns() { return contentRight() - contentLeft() >= 690 ? 2 : 1; }
     private int cellW() { return Math.max(1, (contentRight() - contentLeft() - (columns() - 1) * GAP) / columns()); }
     private int maxScroll() {
         int rows = (count() + columns() - 1) / columns();
@@ -451,16 +451,16 @@ public final class ControlScreen extends Screen {
         g.fill(0, 0, width, height, 0xC900050B);
         g.fill(left - 2, top - 2, left + panelW + 2, top + panelH + 2, 0xFF050A11);
         g.fill(left, top, left + panelW, top + panelH, 0xF20C1622);
-        g.fill(left, top, left + panelW, top + 52, 0xFF111E2C);
+        g.fill(left, top, left + panelW, top + 52, 0xFF0D141B);
         g.fill(left, top, left + panelW, top + 3, 0xFF9BFF45);
-        g.fill(left + 1, top + 51, left + panelW - 1, top + 52, 0xFF2A3B4C);
+        g.fill(left + 1, top + 51, left + panelW - 1, top + 52, 0xFF202B34);
 
         // Brand block.
         g.fill(left + 18, top + 12, left + 46, top + 40, 0xFF1B3028);
         g.fill(left + 18, top + 12, left + 46, top + 15, 0xFF9BFF45);
         smallText(g, "C", left + 28, top + 21, 0xFF9BFF45, true);
         smallText(g, "CORE CLIENT", left + 57, top + 12, 0xFFF1F5F9, true);
-        smallText(g, "CLIENT CONTROL CENTER", left + 57, top + 28, 0xFF8296AA, false);
+        smallText(g, "CLIENT CONTROL CENTER", left + 57, top + 28, 0xFF8A9890, false);
 
         // Header tabs.
         if (panelW >= 740) {
@@ -472,28 +472,28 @@ public final class ControlScreen extends Screen {
                         || (i == 2 && page == Page.SETTINGS);
                 boolean hover = mx >= xs[i] && mx <= xs[i] + ws[i]
                         && my >= top + 9 && my <= top + 42;
-                int bg = active ? 0xFF20372D : hover ? 0xFF1D2B3A : 0xFF152332;
+                int bg = active ? 0xFF18251D : hover ? 0xFF17212A : 0xFF152332;
                 g.fill(xs[i], top + 11, xs[i] + ws[i], top + 40, bg);
                 if (active) g.fill(xs[i], top + 11, xs[i] + ws[i], top + 13, 0xFF9BFF45);
                 int tw = (int)Math.ceil(font.width(tabs[i]) * TEXT_SCALE);
                 smallText(g, tabs[i], xs[i] + (ws[i] - tw) / 2, top + 22,
-                        active ? 0xFFDAF7D0 : 0xFF9AABBC, true);
+                        active ? 0xFFDAF7D0 : 0xFFB2BDB5, true);
             }
         }
 
         // Client status and close control.
         if (panelW >= 520) {
-            g.fill(left + panelW - 158, top + 15, left + panelW - 49, top + 37, 0xFF172A24);
+            g.fill(left + panelW - 158, top + 15, left + panelW - 49, top + 37, 0xFF17241D);
             g.fill(left + panelW - 149, top + 23, left + panelW - 143, top + 29, 0xFF9BFF45);
             smallText(g, "CLIENT READY", left + panelW - 136, top + 22, 0xFFBCE7B4, true);
         }
-        g.fill(left + panelW - 38, top + 11, left + panelW - 11, top + 39, 0xFF1D2B3A);
-        smallText(g, "X", left + panelW - 29, top + 21, 0xFFE7EDF4, true);
+        g.fill(left + panelW - 38, top + 11, left + panelW - 11, top + 39, 0xFF17212A);
+        smallText(g, "X", left + panelW - 29, top + 21, 0xFFF0F4F0, true);
 
         // Sidebar.
         int sideRight = left + sidebarWidth();
-        g.fill(left + 1, top + 53, sideRight, top + panelH - 1, 0xFF09121D);
-        g.fill(sideRight, top + 53, sideRight + 1, top + panelH - 1, 0xFF263747);
+        g.fill(left + 1, top + 53, sideRight, top + panelH - 1, 0xFF090E14);
+        g.fill(sideRight, top + 53, sideRight + 1, top + panelH - 1, 0xFF202B34);
         if (!compactHeight() && !compactSidebar())
             smallText(g, "WORKSPACE", left + 18, top + 66, 0xFF687E93, true);
         String[] labels = {"HUD", "VISUALS", "PERFORMANCE", "KEYBINDS", "LAYOUT", "SETTINGS"};
@@ -505,17 +505,17 @@ public final class ControlScreen extends Screen {
             boolean active = page.ordinal() == i;
             boolean hover = mx >= x && mx <= x + w && my >= y && my <= y + h;
             g.fill(x, y, x + w, y + h,
-                    active ? 0xFF20372D : hover ? 0xFF192838 : 0x00000000);
+                    active ? 0xFF18251D : hover ? 0xFF192838 : 0x00000000);
             if (active) g.fill(x, y + 5, x + 3, y + h - 5, 0xFF9BFF45);
             smallText(g, icons[i], x + (compactSidebar() ? 17 : 11), y + (compactHeight() ? 6 : 12),
-                    active ? 0xFF9BFF45 : 0xFF8295A8, true);
+                    active ? 0xFF9BFF45 : 0xFF89958F, true);
             if (!compactSidebar()) smallText(g, labels[i], x + 31, y + 12,
-                    active ? 0xFFE5F3E1 : 0xFF9EADBD, true);
+                    active ? 0xFFDDF5D5 : 0xFFB2BDB5, true);
         }
         if (!compactHeight() && !compactSidebar()) {
-            g.fill(left + 14, top + panelH - 57, sideRight - 14, top + panelH - 56, 0xFF263747);
+            g.fill(left + 14, top + panelH - 57, sideRight - 14, top + panelH - 56, 0xFF202B34);
             smallText(g, "CORE CLIENT", left + 18, top + panelH - 42, 0xFF9BFF45, true);
-            smallText(g, "FABRIC  /  26.3", left + 18, top + panelH - 28, 0xFF71869A, false);
+            smallText(g, "FABRIC  /  26.3", left + 18, top + panelH - 28, 0xFF77847C, false);
         }
 
         // Main content heading and search.
@@ -523,20 +523,20 @@ public final class ControlScreen extends Screen {
         int titleY = top + (tinyHeight() ? 36 : compactHeight() ? 52 : 65);
         smallText(g, fitText(pageTitle(), Math.max(50, cr - cx - 6)), cx, titleY, 0xFFF1F5F9, true);
         if (!compactHeight()) smallText(g, fitText(pageSubtitle(), Math.max(50, cr - cx - 6)),
-                cx, top + 81, 0xFF8799AC, false);
+                cx, top + 81, 0xFF89958F, false);
         String countLabel = count() + (count() == 1 ? " ITEM" : " ITEMS");
         int countWidth = (int)Math.ceil(font.width(countLabel) * TEXT_SCALE);
-        if (cr - cx > 280) smallText(g, countLabel, cr - countWidth, titleY, 0xFF8497AA, false);
+        if (cr - cx > 280) smallText(g, countLabel, cr - countWidth, titleY, 0xFF89958F, false);
 
         boolean searchHover = mx >= cx && mx <= cr && my >= searchTop() && my <= searchTop() + 28;
         g.fill(cx, searchTop(), cr, searchTop() + 28,
-                searchFocused ? 0xFF1B3029 : searchHover ? 0xFF1B2A39 : 0xFF142231);
+                searchFocused ? 0xFF17241D : searchHover ? 0xFF18232B : 0xFF111A22);
         g.fill(cx, searchTop(), cx + 3, searchTop() + 28,
-                searchFocused ? 0xFF9BFF45 : 0xFF526579);
+                searchFocused ? 0xFF9BFF45 : 0xFF46564B);
         smallText(g, search.isEmpty() ? "SEARCH MODULES..." : search,
-                cx + 12, searchTop() + 10, search.isEmpty() ? 0xFF71869A : 0xFFE8EDF5, false);
+                cx + 12, searchTop() + 10, search.isEmpty() ? 0xFF77847C : 0xFFE8EDF5, false);
 
-        g.fill(cx, contentTop() - 8, cr, contentTop() - 7, 0xFF263747);
+        g.fill(cx, contentTop() - 8, cr, contentTop() - 7, 0xFF202B34);
 
         // Module row grid.
         int cols = columns(), cw = cellW();
@@ -566,9 +566,9 @@ public final class ControlScreen extends Screen {
             boolean compactCard = cw < 320 || rowHeight() < 70;
 
             g.fill(x - 1, clipTop - 1, cardRight + 1, clipBottom + 1,
-                    hover ? 0xFF405568 : 0xFF263747);
+                    hover ? 0xFF52634F : 0xFF26323A);
             g.fill(x, clipTop, cardRight, clipBottom,
-                    hover ? 0xFF172636 : 0xFF101C29);
+                    hover ? 0xFF141E26 : 0xFF10171E);
             g.fill(x, clipTop, x + 3, clipBottom,
                     togglePage && enabled ? 0xFF9BFF45 : 0xFF314557);
 
@@ -577,22 +577,22 @@ public final class ControlScreen extends Screen {
             int iconTop = y + (compactCard ? (rowHeight() - 28) / 2 : 19);
             int iconSize = compactCard ? 28 : 36;
             g.fill(iconLeft, iconTop, iconLeft + iconSize, iconTop + iconSize,
-                    hover ? 0xFF263B4A : 0xFF1A2B3A);
+                    hover ? 0xFF263B4A : 0xFF18232B);
             g.fill(iconLeft, iconTop, iconLeft + 2, iconTop + iconSize,
-                    togglePage && enabled ? 0xFF9BFF45 : 0xFF60758A);
+                    togglePage && enabled ? 0xFF9BFF45 : 0xFF53645A);
             String icon = itemIcon(actual);
             int iw = (int)Math.ceil(font.width(icon) * TEXT_SCALE);
             smallText(g, icon, iconLeft + (iconSize - iw) / 2,
                     iconTop + (iconSize == 28 ? 10 : 14),
-                    togglePage && enabled ? 0xFFBFF3A8 : 0xFFD1DCE6, true);
+                    togglePage && enabled ? 0xFFBFF3A8 : 0xFFE0E8E2, true);
 
             int textX = x + (compactCard ? 46 : 58);
             int textMax = Math.max(42, cw - (compactCard ? 116 : 160));
             String title = fitText(itemName(actual), textMax);
-            smallText(g, title, textX, y + (compactCard ? 16 : 20), 0xFFEAF0F6, true);
+            smallText(g, title, textX, y + (compactCard ? 16 : 20), 0xFFF0F4F0, true);
             if (!compactCard) {
                 String description = fitText(itemDescription(actual), textMax);
-                smallText(g, description, textX, y + 40, 0xFF8194A8, false);
+                smallText(g, description, textX, y + 40, 0xFF89958F, false);
             }
 
             // Real state/action chip at the right. Settings resets require confirmation.
@@ -603,7 +603,7 @@ public final class ControlScreen extends Screen {
                 smallText(g, enabled ? "ON" : "OFF", cardRight - (compactCard ? 68 : 83),
                         y + (compactCard ? 25 : 31), enabled ? 0xFF9BFF45 : 0xFF8393A3, true);
                 g.fill(sx, sy, sx + switchW, sy + (compactCard ? 18 : 20),
-                        enabled ? 0xFF315D38 : 0xFF344250);
+                        enabled ? 0xFF315B39 : 0xFF29343D);
                 int knobX = enabled ? sx + switchW - 14 : sx + 2;
                 g.fill(knobX, sy + 3, knobX + 12, sy + (compactCard ? 15 : 17),
                         enabled ? 0xFFB8F39D : 0xFF9AA8B5);
@@ -617,7 +617,7 @@ public final class ControlScreen extends Screen {
                 int chipX = cardRight - chipW - 11;
                 g.fill(chipX, y + 25, cardRight - 11, y + 49,
                         page == Page.SETTINGS && confirmResetIndex == actual
-                                ? 0xFF67452A : 0xFF213447);
+                                ? 0xFF67452A : 0xFF1B2922);
                 smallText(g, value, chipX + (chipW - valueWidth) / 2, y + 32,
                         page == Page.SETTINGS && confirmResetIndex == actual
                                 ? 0xFFFFD18A : 0xFFB8C7D5, true);
@@ -627,11 +627,11 @@ public final class ControlScreen extends Screen {
         // Footer and discreet scroll affordance; there is no visible scrollbar.
         if (!compactHeight()) {
             int footerY = top + panelH - 30;
-            g.fill(cx, footerY - 7, cr, footerY - 6, 0xFF263747);
-            smallText(g, page.name() + "  /  CORE CLIENT", cx, footerY + 5, 0xFF718398, false);
+            g.fill(cx, footerY - 7, cr, footerY - 6, 0xFF202B34);
+            smallText(g, page.name() + "  /  CORE CLIENT", cx, footerY + 5, 0xFF77847C, false);
             String footer = maxScroll() > 0 ? "SCROLL TO BROWSE  ·  ESC TO CLOSE" : "ESC TO CLOSE  ·  AUTO-SAVE";
             int fw = (int)Math.ceil(font.width(footer) * TEXT_SCALE);
-            if (cr - cx > fw + 12) smallText(g, footer, cr - fw, footerY + 5, 0xFF718398, false);
+            if (cr - cx > fw + 12) smallText(g, footer, cr - fw, footerY + 5, 0xFF77847C, false);
         }
         super.extractRenderState(g, mx, my, delta);
     }
