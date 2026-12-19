@@ -40,16 +40,15 @@ public final class HudEditorScreen extends Screen {
     private double defaultX(int i) { return (i%2==1)?0.78:0.02; }
     private double defaultY(int i) { return 0.04+(i/2)*0.095; }
     private int moduleWidth(String id,String label) {
-        if(id.equals("keys"))return 146;
-        if(id.equals("durability")||id.equals("effects"))return 132;
-        return font.width(label)+20;
+        if(id.equals("keys"))return 122;
+        return Math.max(64,font.width(label)+16);
     }
 
     private void move(String id,double x,double y) {
         int sw=Minecraft.getInstance().getWindow().getGuiScaledWidth();
         int sh=Minecraft.getInstance().getWindow().getGuiScaledHeight();
         int maxX=Math.max(4,sw-moduleWidth(id,labels.get(id))-4);
-        int maxY=Math.max(4,sh-22-4);
+        int maxY=Math.max(4,sh-18-4);
         double safeX=Math.max(4,Math.min(maxX,x));
         double safeY=Math.max(4,Math.min(maxY,y));
         ClientCore.CONFIG.hudX.put(id,safeX/sw);
@@ -62,7 +61,7 @@ public final class HudEditorScreen extends Screen {
         for(var entry:labels.entrySet()) {
             int[] p=position(entry.getKey(),i++);
             int w=moduleWidth(entry.getKey(),entry.getValue());
-            if(event.x()>=p[0]&&event.x()<=p[0]+w&&event.y()>=p[1]&&event.y()<=p[1]+22) {
+            if(event.x()>=p[0]&&event.x()<=p[0]+w&&event.y()>=p[1]&&event.y()<=p[1]+18) {
                 selected=entry.getKey();
                 dragOffsetX=(int)event.x()-p[0];
                 dragOffsetY=(int)event.y()-p[1];
@@ -102,9 +101,9 @@ public final class HudEditorScreen extends Screen {
             int[] p=position(entry.getKey(),i++);
             int w=moduleWidth(entry.getKey(),entry.getValue());
             boolean active=entry.getKey().equals(selected);
-            g.fill(p[0],p[1],p[0]+w,p[1]+22,active?0xFF315B37:0xD90A1020);
+            g.fill(p[0],p[1],p[0]+w,p[1]+18,active?0xFF315B37:0xD90A1020);
             g.fill(p[0],p[1],p[0]+3,p[1]+22,0xFF9BFF45);
-            g.text(font,entry.getValue(),p[0]+10,p[1]+7,0xFFF1F5F9,true);
+            g.text(font,entry.getValue(),p[0]+10,p[1]+5,0xFFF1F5F9,true);
         }
         g.text(font,"ESC  ·  BACK TO CLIENT",28,height-28,0xFF9BFF45,true);
         super.extractRenderState(g,mx,my,delta);
