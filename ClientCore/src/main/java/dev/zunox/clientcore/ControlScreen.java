@@ -36,11 +36,11 @@ public final class ControlScreen extends Screen {
             addToggle("FPS Counter", "Live frames per second", () -> ClientCore.CONFIG.showFps, v -> ClientCore.CONFIG.showFps = v, contentX, top + 105, cardW);
             addToggle("CPS Counter", "Mouse clicks per second", () -> ClientCore.CONFIG.showCps, v -> ClientCore.CONFIG.showCps = v, contentX + cardW + 14, top + 105, cardW);
             addToggle("Keystrokes", "Keyboard input display", () -> ClientCore.CONFIG.showKeystrokes, v -> ClientCore.CONFIG.showKeystrokes = v, contentX, top + 175, cardW);
-            addToggle("Coordinates", "Position and direction", () -> ClientCore.CONFIG.showCoords, v -> ClientCore.CONFIG.showCoords = v, contentX + cardW + 14, top + 190, cardW);
+            addToggle("Coordinates", "Position and direction", () -> ClientCore.CONFIG.showCoords, v -> ClientCore.CONFIG.showCoords = v, contentX + cardW + 14, top + 175, cardW);
             addToggle("Armor HUD", "Equipment status overlay", () -> ClientCore.CONFIG.showArmor, v -> ClientCore.CONFIG.showArmor = v, contentX, top + 245, cardW);
-            addToggle("HUD Master", "Show or hide the HUD", () -> ClientCore.CONFIG.hudEnabled, v -> ClientCore.CONFIG.hudEnabled = v, contentX + cardW + 14, top + 268, cardW);
+            addToggle("HUD Master", "Show or hide the HUD", () -> ClientCore.CONFIG.hudEnabled, v -> ClientCore.CONFIG.hudEnabled = v, contentX + cardW + 14, top + 245, cardW);
             addToggle("Biome", "Current biome name", () -> ClientCore.CONFIG.showBiome, v -> ClientCore.CONFIG.showBiome = v, contentX, top + 315, cardW);
-            addToggle("Direction", "Facing direction", () -> ClientCore.CONFIG.showDirection, v -> ClientCore.CONFIG.showDirection = v, contentX + cardW + 14, top + 346, cardW);
+            addToggle("Direction", "Facing direction", () -> ClientCore.CONFIG.showDirection, v -> ClientCore.CONFIG.showDirection = v, contentX + cardW + 14, top + 315, cardW);
             addToggle("World Clock", "Show in-game time", () -> ClientCore.CONFIG.showClock, v -> ClientCore.CONFIG.showClock = v, contentX, top + 385, cardW);
         } else if (page == Page.VISUAL) {
             addToggle("Custom Crosshair", "Personalize your crosshair", () -> ClientCore.CONFIG.customCrosshair, v -> ClientCore.CONFIG.customCrosshair = v, contentX, top + 112, cardW);
