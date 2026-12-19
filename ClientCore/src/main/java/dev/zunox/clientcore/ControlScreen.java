@@ -329,10 +329,10 @@ public final class ControlScreen extends Screen {
         g.fill(left,top,left+panelW,top+panelH,0xF20D1724);
         g.fill(left,top,left+panelW,top+3,0xFF9BFF45);
         g.fill(left,top+4,left+panelW,top+39,0xFF111F2E);
-        g.text(font,"CORE CLIENT",left+18,top+13,0xFF9BFF45,true);
-        g.text(font,"CONTROL CENTER  /  FABRIC",left+126,top+14,0xFF8395A8,false);
+        smallText(g,"CORE CLIENT",left+18,top+13,0xFF9BFF45,true);
+        smallText(g,"CONTROL CENTER  /  FABRIC",left+126,top+14,0xFF8395A8,false);
         g.fill(left+panelW-35,top+9,left+panelW-10,top+33,0xFF243344);
-        g.text(font,"X",left+panelW-27,top+17,0xFFE7EDF4,true);
+        smallText(g,"X",left+panelW-27,top+17,0xFFE7EDF4,true);
 
         g.fill(left+1,top+40,left+148,top+panelH-1,0xFF0A121D);
         g.fill(left+147,top+40,left+148,top+panelH-1,0xFF263747);
@@ -343,17 +343,17 @@ public final class ControlScreen extends Screen {
             boolean active=page.ordinal()==i, hover=mx>=x&&mx<=x+w&&my>=y&&my<=y+h;
             g.fill(x,y,x+w,y+h,active?0xFF263D32:hover?0xFF203044:0x00000000);
             if(active) g.fill(x,y+5,x+3,y+h-5,0xFF9BFF45);
-            g.text(font,icons[i],x+11,y+12,active?0xFF9BFF45:0xFF8194A8,true);
-            g.text(font,labels[i],x+34,y+12,active?0xFFE8F5E8:0xFF9EADBD,true);
+            smallText(g,icons[i],x+11,y+12,active?0xFF9BFF45:0xFF8194A8,true);
+            smallText(g,labels[i],x+34,y+12,active?0xFFE8F5E8:0xFF9EADBD,true);
         }
-        g.text(font,"CORE CLIENT",left+17,top+panelH-31,0xFF9BFF45,true);
-        g.text(font,"FABRIC  /  26.3",left+17,top+panelH-19,0xFF718398,false);
+        smallText(g,"CORE CLIENT",left+17,top+panelH-31,0xFF9BFF45,true);
+        smallText(g,"FABRIC  /  26.3",left+17,top+panelH-19,0xFF718398,false);
         String heading=page==Page.HUD?"HUD MODULES":page==Page.VISUAL?"VISUAL CUSTOMIZATION":page==Page.KEYBINDS?"KEYBIND CONFIGURATION":page==Page.LAYOUT?"HUD POSITIONING":"CLIENT SETTINGS";
-        g.text(font,heading,contentLeft(),top+56,0xFFF1F5F9,true);
+        smallText(g,heading,contentLeft(),top+56,0xFFF1F5F9,true);
         g.fill(contentLeft(),top+77,contentRight(),top+105,searchFocused?0xFF263D32:0xFF172737);
         g.fill(contentLeft(),top+77,contentLeft()+3,top+105,searchFocused?0xFF9BFF45:0xFF526579);
         String searchLabel=search.isEmpty()?"Search modules and settings...":search;
-        g.text(font,searchLabel,contentLeft()+12,top+87,search.isEmpty()?0xFF8294A8:0xFFE8EDF5,false);
+        smallText(g,searchLabel,contentLeft()+12,top+87,search.isEmpty()?0xFF8294A8:0xFFE8EDF5,false);
         g.fill(contentLeft(),contentTop()-5,contentRight(),contentTop()-4,0xFF2A3A49);
 
         int cols=columns(), cw=cellW(), rows=(count()+cols-1)/cols;
@@ -368,10 +368,10 @@ public final class ControlScreen extends Screen {
             g.fill(x,clippedTop,x+cw,Math.max(clippedTop,Math.min(clippedBottom,y+1)),0xFF2A3B4B);
             g.fill(x,clippedTop,x+3,clippedBottom,0xFF7DD957);
             String title=fitText(itemName(actual),Math.max(40,cw-82));
-            if(y+13>=contentTop()&&y+20<=contentBottom())g.text(font,title,x+14,y+11,0xFFF0F4F8,true);
+            if(y+13>=contentTop()&&y+20<=contentBottom())smallText(g,title,x+14,y+11,0xFFF0F4F8,true);
             String description=itemDescription(actual);
             description=fitText(description,Math.max(40,cw-30));
-            if(y+34>=contentTop()&&y+40<=contentBottom())g.text(font,description,x+14,y+31,0xFF91A2B3,false);
+            if(y+34>=contentTop()&&y+40<=contentBottom())smallText(g,description,x+14,y+31,0xFF91A2B3,false);
             String value=fitText(itemValue(actual),Math.max(40,cw-38));
             boolean on=(page==Page.HUD||page==Page.VISUAL)&&itemEnabled(actual);
             if(y+10>=contentTop()&&y+28<=contentBottom()){
@@ -379,11 +379,11 @@ public final class ControlScreen extends Screen {
                     int tx=x+cw-46, ty=y+10;
                     g.fill(tx,ty,tx+34,ty+18,on?0xFF315B3B:0xFF344252);
                     g.fill(on?tx+18:tx+2,ty+2,on?tx+32:tx+16,ty+16,on?0xFF9BFF45:0xFF9BAABD);
-                    g.text(font,on?"ON":"OFF",tx-26,ty+5,on?0xFF9BFF45:0xFF8292A2,true);
+                    smallText(g,on?"ON":"OFF",tx-26,ty+5,on?0xFF9BFF45:0xFF8292A2,true);
                 } else {
                     int valueW=(int)Math.ceil(font.width(value)*TEXT_SCALE);
                     g.fill(x+cw-valueW-22,y+12,x+cw-10,y+31,0xFF263746);
-                    g.text(font,value,x+cw-valueW-16,y+18,0xFF9BFF45,true);
+                    smallText(g,value,x+cw-valueW-16,y+18,0xFF9BFF45,true);
                 }
             }
         }
@@ -396,7 +396,7 @@ public final class ControlScreen extends Screen {
             int thumbY=contentTop()+(maxScroll==0?0:(viewH-thumbH)*scroll/maxScroll);
             g.fill(trackX-2,thumbY,trackX+2,thumbY+thumbH,0xFF9BFF45);
         }
-        g.text(font,"CORE CLIENT  /  "+page.name()+"  /  CLICK TO CONFIGURE",contentLeft(),top+panelH-19,0xFF718398,false);
+        smallText(g,"CORE CLIENT  /  "+page.name()+"  /  CLICK TO CONFIGURE",contentLeft(),top+panelH-19,0xFF718398,false);
         super.extractRenderState(g,mx,my,delta);
     }
 
