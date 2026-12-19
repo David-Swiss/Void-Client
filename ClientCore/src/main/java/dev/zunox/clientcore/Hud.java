@@ -40,6 +40,7 @@ public final class Hud {
  private static void keysAt(GuiGraphicsExtractor g,Minecraft c,int pos,int[] rows){
   int p=Math.floorMod(pos,4),sw=c.getWindow().getGuiScaledWidth(),sh=c.getWindow().getGuiScaledHeight();
   int w=146,h=62,x=(p==1||p==3)?sw-w-7:7,y=(p>=2)?sh-h-7-rows[p]*66:7+rows[p]*66;
+  if(ClientCore.CONFIG.hudX.containsKey("keys")&&ClientCore.CONFIG.hudY.containsKey("keys")){x=(int)(ClientCore.CONFIG.hudX.get("keys")*sw);y=(int)(ClientCore.CONFIG.hudY.get("keys")*sh);}
   g.fill(x,y,x+w,y+h,0xB80A1020);
   var o=c.options;
   key(g,c,x+22,y+5,24,18,keyLabel(o.keyUp),o.keyUp.isDown());
