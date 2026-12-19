@@ -456,7 +456,7 @@ public final class ControlScreen extends Screen {
         g.fill(left + 1, top + 51, left + panelW - 1, top + 52, 0xFF202B34);
 
         // Brand block.
-        g.fill(left + 18, top + 12, left + 46, top + 40, 0xFF1B3028);
+        g.fill(left + 18, top + 12, left + 46, top + 40, 0xFF17241D);
         g.fill(left + 18, top + 12, left + 46, top + 15, 0xFF9BFF45);
         smallText(g, "C", left + 28, top + 21, 0xFF9BFF45, true);
         smallText(g, "CORE CLIENT", left + 57, top + 12, 0xFFF1F5F9, true);
@@ -472,7 +472,7 @@ public final class ControlScreen extends Screen {
                         || (i == 2 && page == Page.SETTINGS);
                 boolean hover = mx >= xs[i] && mx <= xs[i] + ws[i]
                         && my >= top + 9 && my <= top + 42;
-                int bg = active ? 0xFF18251D : hover ? 0xFF17212A : 0xFF152332;
+                int bg = active ? 0xFF18251D : hover ? 0xFF17212A : 0xFF101820;
                 g.fill(xs[i], top + 11, xs[i] + ws[i], top + 40, bg);
                 if (active) g.fill(xs[i], top + 11, xs[i] + ws[i], top + 13, 0xFF9BFF45);
                 int tw = (int)Math.ceil(font.width(tabs[i]) * TEXT_SCALE);
