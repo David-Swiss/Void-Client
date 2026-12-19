@@ -24,6 +24,9 @@ public final class HudEditorScreen extends Screen {
         labels.put("clock","World Clock");
         labels.put("memory","Memory Usage");
         labels.put("session","Session Timer");
+        labels.put("ping","Ping");
+        labels.put("durability","Durability");
+        labels.put("effects","Potion Effects");
         labels.put("keys","Keystrokes");
     }
 
@@ -37,7 +40,9 @@ public final class HudEditorScreen extends Screen {
     private double defaultX(int i) { return (i%2==1)?0.78:0.02; }
     private double defaultY(int i) { return (i%2==0)?0.04:0.82; }
     private int moduleWidth(String id,String label) {
-        return id.equals("keys")?146:font.width(label)+20;
+        if(id.equals("keys"))return 146;
+        if(id.equals("durability")||id.equals("effects"))return 132;
+        return font.width(label)+20;
     }
 
     private void move(String id,double x,double y) {
