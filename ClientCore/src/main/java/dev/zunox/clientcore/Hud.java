@@ -3,7 +3,7 @@ package dev.zunox.clientcore;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import java.util.Locale;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 public final class Hud {
  private Hud(){}
@@ -20,7 +20,7 @@ public final class Hud {
    if(cfg.showCps&&cfg.hudEnabled){line(g,c,"CPS  L "+ClientCore.leftCps+"  R "+ClientCore.rightCps,x,y,0xFFE8EDF5);y+=12;}
    if(cfg.showKeystrokes&&cfg.hudEnabled){drawKeys(g,c, x,y);y+=12;}
    if(cfg.showDirection&&cfg.hudEnabled){line(g,c,"FACING  "+c.player.getDirection().getName().toUpperCase(Locale.ROOT),x,y,0xFFE8EDF5);y+=12;}
-   if(cfg.showClock&&cfg.hudEnabled){line(g,c,"TIME  "+(c.level.getDayTime()%24000L),x,y,0xFFE8EDF5);}
+   if(cfg.showClock&&cfg.hudEnabled){line(g,c,"TIME  "+(c.level.getGameTime()%24000L),x,y,0xFFE8EDF5);}
   }
   if(cfg.customCrosshair&&c.options.getCameraType().isFirstPerson()&&!c.gui.hud.isHidden()){
    int cx=c.getWindow().getGuiScaledWidth()/2,cy=c.getWindow().getGuiScaledHeight()/2;
@@ -29,12 +29,11 @@ public final class Hud {
   }
  }
  private static void drawKeys(GuiGraphicsExtractor g,Minecraft c,int x,int y){
-  long w=c.getWindow().getWindow();
-  boolean a=GLFW.glfwGetKey(w,GLFW.GLFW_KEY_A)==GLFW.GLFW_PRESS;
-  boolean s=GLFW.glfwGetKey(w,GLFW.GLFW_KEY_S)==GLFW.GLFW_PRESS;
-  boolean d=GLFW.glfwGetKey(w,GLFW.GLFW_KEY_D)==GLFW.GLFW_PRESS;
-  boolean forward=GLFW.glfwGetKey(w,GLFW.GLFW_KEY_W)==GLFW.GLFW_PRESS;
-  boolean jump=GLFW.glfwGetKey(w,GLFW.GLFW_KEY_SPACE)==GLFW.GLFW_PRESS;
+  boolean a=InputConstants.isKeyDown(InputConstants.KEY_A);
+  boolean s=InputConstants.isKeyDown(InputConstants.KEY_S);
+  boolean d=InputConstants.isKeyDown(InputConstants.KEY_D);
+  boolean forward=InputConstants.isKeyDown(InputConstants.KEY_W);
+  boolean jump=InputConstants.isKeyDown(InputConstants.KEY_SPACE);
   line(g,c,"KEYS  "+(forward?"[W]":" W ")+(a?"[A]":" A ")+(s?"[S]":" S ")+(d?"[D]":" D ")+(jump?"[SPACE]":" SPACE"),x,y,0xFF9BFF45);
  }
  private static void line(GuiGraphicsExtractor g,Minecraft c,String s,int x,int y,int color){g.text(c.font,s,x,y,color,true);}
