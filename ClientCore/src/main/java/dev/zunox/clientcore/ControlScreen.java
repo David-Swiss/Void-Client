@@ -14,7 +14,8 @@ public final class ControlScreen extends Screen {
     private int left, top, panelW, panelH, scroll;
     private String search = "";
     private boolean searchFocused = false;
-    private static final int ROW_H = 72, GAP = 12;
+    private static final float TEXT_SCALE = 0.88f;
+    private static final int ROW_H = 66, GAP = 10;
 
     public ControlScreen() { super(Component.literal("Core Client")); }
 
@@ -33,9 +34,17 @@ public final class ControlScreen extends Screen {
     private int columns() { return contentRight()-contentLeft() >= 560 ? 2 : 1; }
     private int cellW() { return (contentRight() - contentLeft() - (columns() - 1) * 9) / columns(); }
 
+    private void smallText(GuiGraphicsExtractor g,String value,int x,int y,int color,boolean shadow) {
+        g.pose().pushMatrix();
+        g.pose().translate(x,y);
+        g.pose().scale(TEXT_SCALE,TEXT_SCALE);
+        g.text(font,value,0,0,color,shadow);
+        g.pose().popMatrix();
+    }
+
     private String fitText(String value,int maxWidth) {
         String result=value;
-        while(!result.isEmpty() && font.width(result)>maxWidth) result=result.substring(0,result.length()-1);
+        while(!result.isEmpty() && font.width(result)*TEXT_SCALE>maxWidth) result=result.substring(0,result.length()-1);
         if(!result.equals(value) && result.length()>1) result=result.substring(0,result.length()-1)+"…";
         return result;
     }
@@ -291,7 +300,7 @@ public final class ControlScreen extends Screen {
             int rows=(count()+columns()-1)/columns();
             int total=rows*(ROW_H+GAP);
             int max=Math.max(0,total-(contentBottom()-contentTop()));
-            scroll=Math.max(0,Math.min(max,scroll-(int)Math.round(vertical*42.0)));
+            scroll=Math.max(0,Math.min(max,scroll-(int)Math.round(vertical*38.0)));
             return true;
         }
         return super.mouseScrolled(mx,my,horizontal,vertical);
@@ -359,20 +368,20 @@ public final class ControlScreen extends Screen {
             g.fill(x,clippedTop,x+cw,Math.max(clippedTop,Math.min(clippedBottom,y+1)),0xFF2A3B4B);
             g.fill(x,clippedTop,x+3,clippedBottom,0xFF7DD957);
             String title=fitText(itemName(actual),Math.max(40,cw-82));
-            if(y+13>=contentTop()&&y+22<=contentBottom())g.text(font,title,x+14,y+13,0xFFF0F4F8,true);
+            if(y+13>=contentTop()&&y+20<=contentBottom())g.text(font,title,x+14,y+11,0xFFF0F4F8,true);
             String description=itemDescription(actual);
             description=fitText(description,Math.max(40,cw-30));
-            if(y+34>=contentTop()&&y+43<=contentBottom())g.text(font,description,x+14,y+34,0xFF91A2B3,false);
+            if(y+34>=contentTop()&&y+40<=contentBottom())g.text(font,description,x+14,y+31,0xFF91A2B3,false);
             String value=fitText(itemValue(actual),Math.max(40,cw-38));
             boolean on=(page==Page.HUD||page==Page.VISUAL)&&itemEnabled(actual);
-            if(y+12>=contentTop()&&y+31<=contentBottom()){
+            if(y+10>=contentTop()&&y+28<=contentBottom()){
                 if(page==Page.HUD||page==Page.VISUAL) {
-                    int tx=x+cw-48, ty=y+12;
+                    int tx=x+cw-46, ty=y+10;
                     g.fill(tx,ty,tx+34,ty+18,on?0xFF315B3B:0xFF344252);
                     g.fill(on?tx+18:tx+2,ty+2,on?tx+32:tx+16,ty+16,on?0xFF9BFF45:0xFF9BAABD);
                     g.text(font,on?"ON":"OFF",tx-26,ty+5,on?0xFF9BFF45:0xFF8292A2,true);
                 } else {
-                    int valueW=font.width(value);
+                    int valueW=(int)Math.ceil(font.width(value)*TEXT_SCALE);
                     g.fill(x+cw-valueW-22,y+12,x+cw-10,y+31,0xFF263746);
                     g.text(font,value,x+cw-valueW-16,y+18,0xFF9BFF45,true);
                 }
