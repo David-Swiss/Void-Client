@@ -93,6 +93,33 @@ public final class Hud {
   smallText(g,c.font,ClientCore.leftCps+" | "+ClientCore.rightCps+" CPS",x+49,y+20,0xFFB8C4D2,false);
   rows[p]++;
  }
+ private static void fpsGraph(GuiGraphicsExtractor g,Minecraft c,int position,int[] rows){
+  long now=System.nanoTime();
+  if(now-fpsHistoryUpdated>=250_000_000L){
+   FPS_HISTORY[fpsHistoryIndex]=Math.max(0,c.getFps());
+   fpsHistoryIndex=(fpsHistoryIndex+1)%FPS_HISTORY.length;
+   fpsHistoryCount=Math.min(FPS_HISTORY.length,fpsHistoryCount+1);
+   fpsHistoryUpdated=now;
+  }
+  int sw=c.getWindow().getGuiScaledWidth(),sh=c.getWindow().getGuiScaledHeight();
+  int p=Math.floorMod(position,4),w=124,h=30;
+  int x=(p==1||p==3)?sw-w-7:7;
+  int y=(p>=2)?sh-h-7-rows[p]*14:7+rows[p]*14;
+  x=Math.max(4,Math.min(Math.max(4,sw-w-4),x));
+  y=Math.max(4,Math.min(Math.max(4,sh-h-4),y));
+  g.fill(x,y,x+w,y+h,0xC90A1020);
+  g.fill(x,y,x+2,y+h,0xFF9BFF45);
+  g.fill(x+7,y+5,x+w-5,y+h-5,0xFF172635);
+  int count=Math.max(1,fpsHistoryCount),barW=Math.max(1,(w-16)/FPS_HISTORY.length);
+  for(int i=0;i<count;i++){
+   int index=Math.floorMod(fpsHistoryIndex-count+i,FPS_HISTORY.length);
+   int value=Math.min(240,FPS_HISTORY[index]);
+   int barH=Math.max(1,(value*18)/240);
+   int bx=x+8+i*barW;
+   g.fill(bx,y+24-barH,bx+Math.max(1,barW-1),y+24,0xFF9BFF45);
+  }
+  rows[p]+=2;
+ }
  private static String durabilitySummary(Minecraft c){
   var player=c.player;
   return "DUR H "+durability(player.getItemBySlot(EquipmentSlot.HEAD))
