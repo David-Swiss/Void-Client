@@ -288,8 +288,8 @@ public final class ControlScreen extends Screen {
 
     @Override public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         double mx=event.x(), my=event.y();
-        int button=event.button();
-        if(button != 0) return super.mouseClicked(event,doubleClick);
+        // Minecraft 26.3 uses SDL mouse-button IDs: left click is 1 (not GLFW's old 0).
+        if(event.button() != 1) return super.mouseClicked(event,doubleClick);
         if(mx>=left+panelW-34 && mx<=left+panelW-10 && my>=top+9 && my<=top+33) { onClose(); return true; }
         Page[] pages=Page.values();
         for(int i=0;i<pages.length;i++) {
@@ -315,7 +315,8 @@ public final class ControlScreen extends Screen {
     }
 
     @Override public boolean mouseScrolled(double mx,double my,double horizontal,double vertical) {
-        if(mx>=left+10 && mx<=left+panelW-10 && my>=contentTop() && my<=contentBottom()) {
+        // Let the content scroll while the pointer is anywhere inside the control panel.
+        if(mx>=left+10 && mx<=left+panelW-10 && my>=top+48 && my<=top+panelH-10) {
             int rows=(count()+columns()-1)/columns();
             int total=rows*(ROW_H+GAP);
             int max=Math.max(0,total-(contentBottom()-contentTop()));
