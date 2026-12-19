@@ -106,6 +106,12 @@ public final class HudEditorScreen extends Screen {
     @Override public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         // SDL in Minecraft 26.3 reports the left mouse button as 1.
         if(event.button()!=1) return super.mouseClicked(event,doubleClick);
+        String footer="HUD ELEMENTS  /  " + labels.size() + "  ·  POSITIONS SAVE AUTOMATICALLY";
+        int footerWidth=(int)Math.ceil(font.width(footer)*TEXT_SCALE);
+        g.fill(12,height-34,width-12,height-12,0xF20D1724);
+        smallText(g,fit(footer,Math.max(80,width-48)),Math.max(24,(width-footerWidth)/2),
+                height-25,0xFF8195A8,false);
+
         int i=0;
         for(var entry:labels.entrySet()) {
             int[] p=position(entry.getKey(),i++);
@@ -203,11 +209,6 @@ public final class HudEditorScreen extends Screen {
                     shown?0xFF9BFF45:0xFF718091,true);
         }
 
-        String footer="HUD ELEMENTS  /  " + labels.size() + "  ·  POSITIONS SAVE AUTOMATICALLY";
-        int footerWidth=(int)Math.ceil(font.width(footer)*TEXT_SCALE);
-        g.fill(12,height-34,width-12,height-12,0xF20D1724);
-        smallText(g,fit(footer,Math.max(80,width-48)),Math.max(24,(width-footerWidth)/2),
-                height-25,0xFF8195A8,false);
         super.extractRenderState(g,mx,my,delta);
     }
 
