@@ -16,6 +16,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -31,6 +33,7 @@ public final class ClientCore implements ClientModInitializer {
  private static final KeyMapping.Category CATEGORY=KeyMapping.Category.register(Identifier.fromNamespaceAndPath("clientcore","main"));
  private static final Deque<Long> LEFT_CLICKS=new ArrayDeque<>(), RIGHT_CLICKS=new ArrayDeque<>();
  public static int leftCps,rightCps;
+ public static final long SESSION_START_NANOS=System.nanoTime();
  public static KeyMapping menu,waypoint,hud,zoom,fullbright,crosshair,inventory;
  private boolean previousLeft,previousRight,zoomApplied,brightApplied;
  private double oldGamma;
@@ -75,14 +78,14 @@ public final class ClientCore implements ClientModInitializer {
  private void updateClicks(Minecraft c){
   if(c.getWindow()==null)return;
   boolean l=c.mouseHandler.isLeftPressed(),r=c.mouseHandler.isRightPressed();
-  long now=System.currentTimeMillis();
+  long now=System.nanoTime();
   if(l&&!previousLeft)LEFT_CLICKS.addLast(now);
   if(r&&!previousRight)RIGHT_CLICKS.addLast(now);
   previousLeft=l;previousRight=r;
   trim(LEFT_CLICKS,now);trim(RIGHT_CLICKS,now);
   leftCps=LEFT_CLICKS.size();rightCps=RIGHT_CLICKS.size();
  }
- private static void trim(Deque<Long> q,long now){while(!q.isEmpty()&&now-q.peekFirst()>1000)q.removeFirst();}
+ private static void trim(Deque<Long> q,long now){while(!q.isEmpty()&&now-q.peekFirst()>1_000_000_000L)q.removeFirst();}
  private void updateVisuals(Minecraft c){
   if(c.options==null)return;
   if(CONFIG.fullbright){
@@ -106,22 +109,60 @@ public final class ClientCore implements ClientModInitializer {
  public static final class Config {
   public boolean hudEnabled=true,showFps=true,showCoords=true,showBiome=true,showArmor=true;
   public boolean showCps=false,showKeystrokes=false,customCrosshair=false,zoomEnabled=false,fullbright=false;
-  public boolean showDirection=true,showClock=false;
-  public int fpsPos=0,coordsPos=0,biomePos=0,armorPos=0,cpsPos=1,keysPos=1,directionPos=0,clockPos=0;
+  public boolean showDirection=true,showClock=false,showMemory=false,showSessionTime=false;
+  public int fpsPos=0,coordsPos=0,biomePos=0,armorPos=0,cpsPos=1,keysPos=1,directionPos=0,clockPos=0,memoryPos=1,sessionPos=1;
   public int fullbrightKey=InputConstants.KEY_B,crosshairKey=InputConstants.KEY_H;
   public int menuKey=InputConstants.KEY_RSHIFT,waypointKey=InputConstants.KEY_F9,hudKey=InputConstants.KEY_F8,zoomKey=InputConstants.KEY_C,inventoryKey=InputConstants.KEY_I;
   public List<Point> waypoints=new ArrayList<>();
   public Map<String,Double> hudX=new HashMap<>(), hudY=new HashMap<>();
-  static Config load(){try{if(Files.exists(CONFIG_FILE)){Config c=GSON.fromJson(Files.readString(CONFIG_FILE),Config.class);if(c!=null){if(c.waypoints==null)c.waypoints=new ArrayList<>();if(c.hudX==null)c.hudX=new HashMap<>();if(c.hudY==null)c.hudY=new HashMap<>();c.waypoints.removeIf(p->p==null||p.name()==null||p.dimension()==null);
-    if(c.menuKey<=0)c.menuKey=InputConstants.KEY_RSHIFT;
-    if(c.waypointKey<=0)c.waypointKey=InputConstants.KEY_F9;
-    if(c.hudKey<=0)c.hudKey=InputConstants.KEY_F8;
-    if(c.zoomKey<=0)c.zoomKey=InputConstants.KEY_C;
-    if(c.fullbrightKey<=0)c.fullbrightKey=InputConstants.KEY_B;
-    if(c.crosshairKey<=0)c.crosshairKey=InputConstants.KEY_H;
-    if(c.inventoryKey<=0)c.inventoryKey=InputConstants.KEY_I;
-    return c;}}}catch(Exception e){LOG.error("Config load failed; defaults used",e);}return new Config();}
-  public void save(){try{Files.createDirectories(CONFIG_FILE.getParent());Files.writeString(CONFIG_FILE,GSON.toJson(this));}catch(Exception e){LOG.error("Config save failed",e);}}
+  static Config load(){
+   try{
+    if(Files.exists(CONFIG_FILE)){
+     Config c=GSON.fromJson(Files.readString(CONFIG_FILE),Config.class);
+     if(c!=null){
+      if(c.waypoints==null)c.waypoints=new ArrayList<>();
+      if(c.hudX==null)c.hudX=new HashMap<>();
+      if(c.hudY==null)c.hudY=new HashMap<>();
+      c.waypoints.removeIf(p->p==null||p.name()==null||p.name().isBlank()||p.dimension()==null||p.dimension().isBlank()
+       ||!Double.isFinite(p.x())||!Double.isFinite(p.y())||!Double.isFinite(p.z()));
+      if(c.waypoints.size()>100)c.waypoints=new ArrayList<>(c.waypoints.subList(0,100));
+      c.hudX.entrySet().removeIf(e->e.getKey()==null||e.getValue()==null||!Double.isFinite(e.getValue()));
+      c.hudY.entrySet().removeIf(e->e.getKey()==null||e.getValue()==null||!Double.isFinite(e.getValue()));
+      c.hudX.replaceAll((k,v)->Math.max(0.0,Math.min(1.0,v)));
+      c.hudY.replaceAll((k,v)->Math.max(0.0,Math.min(1.0,v)));
+      c.fpsPos=Math.floorMod(c.fpsPos,4);c.coordsPos=Math.floorMod(c.coordsPos,4);
+      c.biomePos=Math.floorMod(c.biomePos,4);c.armorPos=Math.floorMod(c.armorPos,4);
+      c.cpsPos=Math.floorMod(c.cpsPos,4);c.keysPos=Math.floorMod(c.keysPos,4);
+      c.directionPos=Math.floorMod(c.directionPos,4);c.clockPos=Math.floorMod(c.clockPos,4);
+      c.memoryPos=Math.floorMod(c.memoryPos,4);c.sessionPos=Math.floorMod(c.sessionPos,4);
+      if(c.menuKey<=0)c.menuKey=InputConstants.KEY_RSHIFT;
+      if(c.waypointKey<=0)c.waypointKey=InputConstants.KEY_F9;
+      if(c.hudKey<=0)c.hudKey=InputConstants.KEY_F8;
+      if(c.zoomKey<=0)c.zoomKey=InputConstants.KEY_C;
+      if(c.fullbrightKey<=0)c.fullbrightKey=InputConstants.KEY_B;
+      if(c.crosshairKey<=0)c.crosshairKey=InputConstants.KEY_H;
+      if(c.inventoryKey<=0)c.inventoryKey=InputConstants.KEY_I;
+      return c;
+     }
+    }
+   }catch(Exception e){LOG.error("Config load failed; defaults used",e);}
+   return new Config();
+  }
+  public void save(){
+   Path temporary=CONFIG_FILE.resolveSibling(CONFIG_FILE.getFileName()+".tmp");
+   try{
+    Files.createDirectories(CONFIG_FILE.getParent());
+    Files.writeString(temporary,GSON.toJson(this));
+    try{
+     Files.move(temporary,CONFIG_FILE,StandardCopyOption.REPLACE_EXISTING,StandardCopyOption.ATOMIC_MOVE);
+    }catch(AtomicMoveNotSupportedException e){
+     Files.move(temporary,CONFIG_FILE,StandardCopyOption.REPLACE_EXISTING);
+    }
+   }catch(Exception e){
+    try{Files.deleteIfExists(temporary);}catch(Exception ignored){}
+    LOG.error("Config save failed",e);
+   }
+  }
  }
  public record Point(String name,String dimension,double x,double y,double z){
   double distance(double px,double py,double pz){return Math.sqrt((x-px)*(x-px)+(y-py)*(y-py)+(z-pz)*(z-pz));}
