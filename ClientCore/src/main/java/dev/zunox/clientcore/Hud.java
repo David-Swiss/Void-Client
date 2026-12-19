@@ -25,12 +25,12 @@ public final class Hud {
    if(cfg.showClock)panelWidth=Math.max(panelWidth,c.font.width("TIME  00:00"));
    g.fill(4,4,11+panelWidth,9+rows*10,0xA80A1020);
    if(cfg.showFps){line(g,c,"FPS "+c.getFps(),x,y,0xFF9BFF45);y+=10;}
-   if(cfg.showCoords){line(g,c,String.format(Locale.ROOT,"XYZ %.0f %.0f %.0f",c.player.getX(),c.player.getY(),c.player.getZ()),x,y,0xFFE8EDF5);y+=12;}
-   if(cfg.showBiome){String b=biomeName(c);line(g,c,"BIO "+b,x,y,0xFFE8EDF5);y+=12;}
-   if(cfg.showArmor){line(g,c,"ARM "+c.player.getArmorValue(),x,y,0xFFE8EDF5);y+=12;}
-   if(cfg.showCps){line(g,c,"CPS L"+ClientCore.leftCps+" R"+ClientCore.rightCps,x,y,0xFFE8EDF5);y+=12;}
-   if(cfg.showKeystrokes){drawKeys(g,c,x,y);y+=12;}
-   if(cfg.showDirection){line(g,c,"DIR "+c.player.getDirection().getName().toUpperCase(Locale.ROOT),x,y,0xFFE8EDF5);y+=12;}
+   if(cfg.showCoords){line(g,c,String.format(Locale.ROOT,"XYZ %.0f %.0f %.0f",c.player.getX(),c.player.getY(),c.player.getZ()),x,y,0xFFE8EDF5);y+=10;}
+   if(cfg.showBiome){String b=biomeName(c);line(g,c,"BIO "+b,x,y,0xFFE8EDF5);y+=10;}
+   if(cfg.showArmor){line(g,c,"ARM "+c.player.getArmorValue(),x,y,0xFFE8EDF5);y+=10;}
+   if(cfg.showCps){line(g,c,"CPS L"+ClientCore.leftCps+" R"+ClientCore.rightCps,x,y,0xFFE8EDF5);y+=10;}
+   if(cfg.showKeystrokes){drawKeys(g,c,x,y);y+=10;}
+   if(cfg.showDirection){line(g,c,"DIR "+c.player.getDirection().getName().toUpperCase(Locale.ROOT),x,y,0xFFE8EDF5);y+=10;}
    if(cfg.showClock){long ticks=Math.floorMod(c.level.getGameTime(),24000L);long clock=Math.floorMod(ticks+6000L,24000L);long hours=clock/1000L;long minutes=(clock%1000L)*60L/1000L;line(g,c,String.format(Locale.ROOT,"TIME  %02d:%02d",hours,minutes),x,y,0xFFE8EDF5);}
   }
   if(cfg.customCrosshair&&c.options.getCameraType().isFirstPerson()){
