@@ -1,0 +1,7 @@
+{
+ "schemaVersion":1,"id":"clientcore","version":"${version}","name":"ClientCore",
+ "description":"Lightweight client toolkit with control center, configurable HUD, waypoints and inventory search.",
+ "authors":["ZUNOX"],"environment":"client",
+ "entrypoints":{"client":["dev.zunox.clientcore.ClientCore"]},
+ "depends":{"fabricloader":">=0.20.1","minecraft":"~26.3","java":">=25","fabric-api":"*"}
+}
