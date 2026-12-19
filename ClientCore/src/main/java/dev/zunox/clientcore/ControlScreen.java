@@ -1,206 +1,251 @@
 package dev.zunox.clientcore;
 
-import net.minecraft.client.input.KeyEvent;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 
 public final class ControlScreen extends Screen {
     private enum Page { HUD, VISUAL, KEYBINDS, LAYOUT, SETTINGS }
     private Page page = Page.HUD;
     private String waitingForKey;
-    private int left, top, panelW, panelH;
+    private int left, top, panelW, panelH, scroll;
+    private static final int ROW_H = 38, GAP = 7;
 
     public ControlScreen() { super(Component.literal("Core Client")); }
 
-    @Override
-    protected void init() {
-        panelW = Math.max(280, width - 16);
-        panelH = Math.max(180, height - 16);
+    @Override protected void init() {
+        panelW = Math.max(280, Math.min(width - 20, 820));
+        panelH = Math.max(190, Math.min(height - 20, 560));
         left = (width - panelW) / 2;
         top = (height - panelH) / 2;
+        scroll = 0;
+    }
 
-        int navY = top + 48;
-        int navGap = 4;
-        int navW = (panelW - 24 - navGap * 4) / 5;
-        Page[] pages = {Page.HUD, Page.VISUAL, Page.KEYBINDS, Page.LAYOUT, Page.SETTINGS};
-        String[] labels = {"HUD", "VISUAL", "KEYS", "LAYOUT", "SETTINGS"};
-        for (int i = 0; i < pages.length; i++) {
-            addRenderableWidget(nav(labels[i], pages[i], left + 12 + i * (navW + navGap), navY, navW));
+    private int contentTop() { return top + 91; }
+    private int contentBottom() { return top + panelH - 16; }
+    private int columns() { return panelW < 470 ? 1 : 2; }
+    private int cellW() { return (panelW - 36 - (columns() - 1) * 9) / columns(); }
+
+    private int count() {
+        return switch (page) {
+            case HUD -> 9;
+            case VISUAL -> 3;
+            case KEYBINDS -> 7;
+            case LAYOUT -> 8;
+            case SETTINGS -> 3;
+        };
+    }
+
+    private String itemName(int i) {
+        return switch (page) {
+            case HUD -> new String[]{"FPS Counter","CPS Counter","Keystrokes","Coordinates","Armor HUD","Biome","Direction","World Clock","HUD Master"}[i];
+            case VISUAL -> new String[]{"Custom Crosshair","Zoom","Fullbright"}[i];
+            case KEYBINDS -> new String[]{"Open Menu","Open Waypoints","Toggle HUD","Hold Zoom","Toggle Fullbright","Toggle Crosshair","Open Inventory"}[i];
+            case LAYOUT -> new String[]{"FPS Position","Coordinates Position","Biome Position","Armor Position","CPS Position","Keystrokes Position","Direction Position","Clock Position"}[i];
+            case SETTINGS -> new String[]{"Reset HUD Modules","Reset Visual Modules","Reset All Keybinds"}[i];
+        };
+    }
+
+    private boolean itemEnabled(int i) {
+        return switch (page) {
+            case HUD -> switch (i) {
+                case 0 -> ClientCore.CONFIG.showFps; case 1 -> ClientCore.CONFIG.showCps;
+                case 2 -> ClientCore.CONFIG.showKeystrokes; case 3 -> ClientCore.CONFIG.showCoords;
+                case 4 -> ClientCore.CONFIG.showArmor; case 5 -> ClientCore.CONFIG.showBiome;
+                case 6 -> ClientCore.CONFIG.showDirection; case 7 -> ClientCore.CONFIG.showClock;
+                default -> ClientCore.CONFIG.hudEnabled;
+            };
+            case VISUAL -> switch (i) {
+                case 0 -> ClientCore.CONFIG.customCrosshair; case 1 -> ClientCore.CONFIG.zoomEnabled;
+                default -> ClientCore.CONFIG.fullbright;
+            };
+            default -> false;
+        };
+    }
+
+    private String itemValue(int i) {
+        if (page == Page.HUD || page == Page.VISUAL) return itemEnabled(i) ? "ON" : "OFF";
+        if (page == Page.KEYBINDS) {
+            net.minecraft.client.KeyMapping m = mapping(i);
+            return waitingForKey != null && waitingForKey.equals(bindingId(i))
+                ? "PRESS KEY  ·  ESC CANCEL" : m.getTranslatedKeyMessage().getString();
         }
-        addRenderableWidget(Button.builder(Component.literal("×"), b -> onClose())
-            .bounds(left + panelW - 30, top + 10, 20, 20).build());
+        if (page == Page.LAYOUT) {
+            int p = position(i);
+            return new String[]{"TOP LEFT","TOP RIGHT","BOTTOM LEFT","BOTTOM RIGHT"}[Math.floorMod(p,4)];
+        }
+        return "CLICK TO RESET";
+    }
 
-        int contentX = left + 12;
-        int contentW = panelW - 24;
-        int y = top + 82;
-        int gap = 6;
+    private net.minecraft.client.KeyMapping mapping(int i) {
+        return switch (i) {
+            case 0 -> ClientCore.menu; case 1 -> ClientCore.waypoint; case 2 -> ClientCore.hud;
+            case 3 -> ClientCore.zoom; case 4 -> ClientCore.fullbright; case 5 -> ClientCore.crosshair;
+            default -> ClientCore.inventory;
+        };
+    }
+    private String bindingId(int i) {
+        return new String[]{"menu","waypoint","hud","zoom","fullbright","crosshair","inventory"}[i];
+    }
+    private int position(int i) {
+        return switch(i) {
+            case 0 -> ClientCore.CONFIG.fpsPos; case 1 -> ClientCore.CONFIG.coordsPos;
+            case 2 -> ClientCore.CONFIG.biomePos; case 3 -> ClientCore.CONFIG.armorPos;
+            case 4 -> ClientCore.CONFIG.cpsPos; case 5 -> ClientCore.CONFIG.keysPos;
+            case 6 -> ClientCore.CONFIG.directionPos; default -> ClientCore.CONFIG.clockPos;
+        };
+    }
+    private void setPosition(int i, int v) {
+        switch(i) {
+            case 0 -> ClientCore.CONFIG.fpsPos=v; case 1 -> ClientCore.CONFIG.coordsPos=v;
+            case 2 -> ClientCore.CONFIG.biomePos=v; case 3 -> ClientCore.CONFIG.armorPos=v;
+            case 4 -> ClientCore.CONFIG.cpsPos=v; case 5 -> ClientCore.CONFIG.keysPos=v;
+            case 6 -> ClientCore.CONFIG.directionPos=v; default -> ClientCore.CONFIG.clockPos=v;
+        }
+    }
+
+    private void activate(int i) {
         if (page == Page.HUD) {
-            int w = (contentW - gap * 2) / 3;
-            addToggle("FPS", "Frames per second", () -> ClientCore.CONFIG.showFps, v -> ClientCore.CONFIG.showFps = v, contentX, y, w);
-            addToggle("CPS", "Clicks per second", () -> ClientCore.CONFIG.showCps, v -> ClientCore.CONFIG.showCps = v, contentX + w + gap, y, w);
-            addToggle("KEYSTROKES", "Keyboard display", () -> ClientCore.CONFIG.showKeystrokes, v -> ClientCore.CONFIG.showKeystrokes = v, contentX + (w + gap) * 2, y, w);
-            addToggle("COORDS", "Player position", () -> ClientCore.CONFIG.showCoords, v -> ClientCore.CONFIG.showCoords = v, contentX, y + 34, w);
-            addToggle("ARMOR", "Armor status", () -> ClientCore.CONFIG.showArmor, v -> ClientCore.CONFIG.showArmor = v, contentX + w + gap, y + 34, w);
-            addToggle("BIOME", "Current biome", () -> ClientCore.CONFIG.showBiome, v -> ClientCore.CONFIG.showBiome = v, contentX + (w + gap) * 2, y + 34, w);
-            addToggle("DIRECTION", "Facing direction", () -> ClientCore.CONFIG.showDirection, v -> ClientCore.CONFIG.showDirection = v, contentX, y + 68, w);
-            addToggle("CLOCK", "World time", () -> ClientCore.CONFIG.showClock, v -> ClientCore.CONFIG.showClock = v, contentX + w + gap, y + 68, w);
-            addToggle("HUD MASTER", "Show HUD", () -> ClientCore.CONFIG.hudEnabled, v -> ClientCore.CONFIG.hudEnabled = v, contentX + (w + gap) * 2, y + 68, w);
+            switch(i) {
+                case 0 -> ClientCore.CONFIG.showFps=!ClientCore.CONFIG.showFps;
+                case 1 -> ClientCore.CONFIG.showCps=!ClientCore.CONFIG.showCps;
+                case 2 -> ClientCore.CONFIG.showKeystrokes=!ClientCore.CONFIG.showKeystrokes;
+                case 3 -> ClientCore.CONFIG.showCoords=!ClientCore.CONFIG.showCoords;
+                case 4 -> ClientCore.CONFIG.showArmor=!ClientCore.CONFIG.showArmor;
+                case 5 -> ClientCore.CONFIG.showBiome=!ClientCore.CONFIG.showBiome;
+                case 6 -> ClientCore.CONFIG.showDirection=!ClientCore.CONFIG.showDirection;
+                case 7 -> ClientCore.CONFIG.showClock=!ClientCore.CONFIG.showClock;
+                case 8 -> ClientCore.CONFIG.hudEnabled=!ClientCore.CONFIG.hudEnabled;
+            }
         } else if (page == Page.VISUAL) {
-            int w = (contentW - gap * 2) / 3;
-            addToggle("CROSSHAIR", "Green custom crosshair", () -> ClientCore.CONFIG.customCrosshair, v -> ClientCore.CONFIG.customCrosshair = v, contentX, y, w);
-            addToggle("ZOOM", "Hold zoom key", () -> ClientCore.CONFIG.zoomEnabled, v -> ClientCore.CONFIG.zoomEnabled = v, contentX + w + gap, y, w);
-            addToggle("FULLBRIGHT", "World brightness", () -> ClientCore.CONFIG.fullbright, v -> ClientCore.CONFIG.fullbright = v, contentX + (w + gap) * 2, y, w);
+            if(i==0) ClientCore.CONFIG.customCrosshair=!ClientCore.CONFIG.customCrosshair;
+            else if(i==1) ClientCore.CONFIG.zoomEnabled=!ClientCore.CONFIG.zoomEnabled;
+            else ClientCore.CONFIG.fullbright=!ClientCore.CONFIG.fullbright;
         } else if (page == Page.KEYBINDS) {
-            String[] ids = {"menu", "waypoint", "hud", "zoom", "fullbright", "crosshair", "inventory"};
-            String[] names = {"Open Menu", "Waypoints", "Toggle HUD", "Zoom", "Fullbright", "Crosshair", "Inventory"};
-            int w = (contentW - gap) / 2;
-            for (int i = 0; i < ids.length; i++) {
-                net.minecraft.client.KeyMapping mapping = switch (ids[i]) {
-                    case "menu" -> ClientCore.menu;
-                    case "waypoint" -> ClientCore.waypoint;
-                    case "hud" -> ClientCore.hud;
-                    case "zoom" -> ClientCore.zoom;
-                    case "fullbright" -> ClientCore.fullbright;
-                    case "crosshair" -> ClientCore.crosshair;
-                    default -> ClientCore.inventory;
-                };
-                addKeybind(names[i], ids[i], mapping, contentX + (i % 2) * (w + gap), y + (i / 2) * 31, w);
-            }
+            waitingForKey = bindingId(i);
         } else if (page == Page.LAYOUT) {
-            String[] ids = {"fpsPos", "coordsPos", "biomePos", "armorPos", "cpsPos", "keysPos", "directionPos", "clockPos"};
-            String[] names = {"FPS", "Coordinates", "Biome", "Armor", "CPS", "Keystrokes", "Direction", "World Clock"};
-            int w = (contentW - gap) / 2;
-            for (int i = 0; i < ids.length; i++) {
-                addPosition(names[i], ids[i], contentX + (i % 2) * (w + gap), y + (i / 2) * 31, w);
-            }
-        } else {
-            String[] names = {"RESET HUD", "RESET VISUALS", "RESET KEYBINDS"};
-            for (int i = 0; i < names.length; i++) {
-                final int action = i;
-                addRenderableWidget(Button.builder(Component.literal(names[i]), b -> {
-                    if (action == 0) {
-                        ClientCore.CONFIG.hudEnabled = true;
-                        ClientCore.CONFIG.showFps = true;
-                        ClientCore.CONFIG.showCoords = true;
-                        ClientCore.CONFIG.showArmor = true;
-                        ClientCore.CONFIG.showBiome = true;
-                        ClientCore.CONFIG.showDirection = true;
-                        ClientCore.CONFIG.showClock = false;
-                        ClientCore.CONFIG.showCps = false;
-                        ClientCore.CONFIG.showKeystrokes = false;
-                    } else if (action == 1) {
-                        ClientCore.CONFIG.customCrosshair = false;
-                        ClientCore.CONFIG.zoomEnabled = false;
-                        ClientCore.CONFIG.fullbright = false;
-                    } else {
-                        ClientCore.setBinding("menu", InputConstants.KEY_RSHIFT);
-                        ClientCore.setBinding("waypoint", InputConstants.KEY_F9);
-                        ClientCore.setBinding("hud", InputConstants.KEY_F8);
-                        ClientCore.setBinding("zoom", InputConstants.KEY_C);
-                        ClientCore.setBinding("fullbright", InputConstants.KEY_B);
-                        ClientCore.setBinding("crosshair", InputConstants.KEY_H);
-                        ClientCore.setBinding("inventory", InputConstants.KEY_I);
-                    }
-                    ClientCore.CONFIG.save();
-                    rebuild();
-                }).bounds(contentX, y + i * 34, contentW, 28).build());
+            setPosition(i,(position(i)+1)%4);
+        } else if (page == Page.SETTINGS) {
+            if(i==0) {
+                ClientCore.CONFIG.hudEnabled=true; ClientCore.CONFIG.showFps=true;
+                ClientCore.CONFIG.showCoords=true; ClientCore.CONFIG.showArmor=true;
+                ClientCore.CONFIG.showBiome=true; ClientCore.CONFIG.showDirection=true;
+                ClientCore.CONFIG.showClock=false; ClientCore.CONFIG.showCps=false;
+                ClientCore.CONFIG.showKeystrokes=false;
+            } else if(i==1) {
+                ClientCore.CONFIG.customCrosshair=false; ClientCore.CONFIG.zoomEnabled=false;
+                ClientCore.CONFIG.fullbright=false;
+            } else {
+                ClientCore.setBinding("menu",InputConstants.KEY_RSHIFT);
+                ClientCore.setBinding("waypoint",InputConstants.KEY_F9);
+                ClientCore.setBinding("hud",InputConstants.KEY_F8);
+                ClientCore.setBinding("zoom",InputConstants.KEY_C);
+                ClientCore.setBinding("fullbright",InputConstants.KEY_B);
+                ClientCore.setBinding("crosshair",InputConstants.KEY_H);
+                ClientCore.setBinding("inventory",InputConstants.KEY_I);
             }
         }
+        ClientCore.CONFIG.save();
     }
 
-    private Button nav(String title, Page target, int x, int y, int w) {
-        return Button.builder(Component.literal((page == target ? "• " : "") + title), b -> {
-            page = target;
-            waitingForKey = null;
-            rebuild();
-        }).bounds(x, y, w, 24).build();
-    }
-
-    private void addKeybind(String title, String id, net.minecraft.client.KeyMapping mapping, int x, int y, int w) {
-        String label = waitingForKey != null && waitingForKey.equals(id)
-            ? "PRESS KEY / ESC"
-            : mapping.getTranslatedKeyMessage().getString();
-        addRenderableWidget(Button.builder(Component.literal(title + "  :  " + label), b -> {
-            waitingForKey = id;
-            rebuild();
-        }).bounds(x, y, w, 26).build());
-    }
-
-    @Override
-    public boolean keyPressed(KeyEvent event) {
-        if (waitingForKey != null) {
-            InputConstants.Key pressed = InputConstants.getKey(event);
-            if (pressed.getValue() == InputConstants.KEY_ESCAPE) {
-                waitingForKey = null;
-                rebuild();
+    @Override public boolean mouseClicked(double mx, double my, int button) {
+        if(button != 0) return super.mouseClicked(mx,my,button);
+        if(mx>=left+panelW-34 && mx<=left+panelW-10 && my>=top+9 && my<=top+33) { onClose(); return true; }
+        String[] tabs={"HUD","VISUAL","KEYS","LAYOUT","SETTINGS"};
+        Page[] pages=Page.values();
+        int tabGap=5, tabW=(panelW-36-tabGap*4)/5;
+        for(int i=0;i<5;i++) {
+            int x=left+18+i*(tabW+tabGap);
+            if(mx>=x && mx<=x+tabW && my>=top+48 && my<=top+78) {
+                if(page!=pages[i]) { page=pages[i]; scroll=0; waitingForKey=null; }
                 return true;
             }
-            ClientCore.setBinding(waitingForKey, pressed.getValue());
-            waitingForKey = null;
-            rebuild();
+        }
+        if(mx>=left+12 && mx<=left+panelW-12 && my>=contentTop() && my<=contentBottom()) {
+            int colW=cellW(), cols=columns(), gap=9;
+            int col=(int)((mx-(left+18))/(colW+gap));
+            if(col<0 || col>=cols) return true;
+            int row=(int)((my-contentTop()+scroll)/(ROW_H+GAP));
+            int index=row*cols+col;
+            if(index>=0 && index<count()) { activate(index); return true; }
+        }
+        return super.mouseClicked(mx,my,button);
+    }
+
+    @Override public boolean mouseScrolled(double mx,double my,double horizontal,double vertical) {
+        if(mx>=left+10 && mx<=left+panelW-10 && my>=contentTop() && my<=contentBottom()) {
+            int rows=(count()+columns()-1)/columns();
+            int total=rows*(ROW_H+GAP);
+            int max=Math.max(0,total-(contentBottom()-contentTop()));
+            scroll=Math.max(0,Math.min(max,scroll-(int)(vertical*ROW_H)));
+            return true;
+        }
+        return super.mouseScrolled(mx,my,horizontal,vertical);
+    }
+
+    @Override public boolean keyPressed(KeyEvent event) {
+        if(waitingForKey!=null) {
+            InputConstants.Key key=InputConstants.getKey(event);
+            if(key.getValue()==InputConstants.KEY_ESCAPE) waitingForKey=null;
+            else { ClientCore.setBinding(waitingForKey,key.getValue()); waitingForKey=null; }
             return true;
         }
         return super.keyPressed(event);
     }
 
-    private void addPosition(String title, String field, int x, int y, int w) {
-        int current = switch (field) {
-            case "fpsPos" -> ClientCore.CONFIG.fpsPos;
-            case "coordsPos" -> ClientCore.CONFIG.coordsPos;
-            case "biomePos" -> ClientCore.CONFIG.biomePos;
-            case "armorPos" -> ClientCore.CONFIG.armorPos;
-            case "cpsPos" -> ClientCore.CONFIG.cpsPos;
-            case "keysPos" -> ClientCore.CONFIG.keysPos;
-            case "directionPos" -> ClientCore.CONFIG.directionPos;
-            default -> ClientCore.CONFIG.clockPos;
-        };
-        String[] names = {"TOP LEFT", "TOP RIGHT", "BOTTOM LEFT", "BOTTOM RIGHT"};
-        addRenderableWidget(Button.builder(Component.literal(title + "  ·  " + names[Math.floorMod(current, 4)]), b -> {
-            int next = (current + 1) % 4;
-            switch (field) {
-                case "fpsPos" -> ClientCore.CONFIG.fpsPos = next;
-                case "coordsPos" -> ClientCore.CONFIG.coordsPos = next;
-                case "biomePos" -> ClientCore.CONFIG.biomePos = next;
-                case "armorPos" -> ClientCore.CONFIG.armorPos = next;
-                case "cpsPos" -> ClientCore.CONFIG.cpsPos = next;
-                case "keysPos" -> ClientCore.CONFIG.keysPos = next;
-                case "directionPos" -> ClientCore.CONFIG.directionPos = next;
-                default -> ClientCore.CONFIG.clockPos = next;
-            }
-            ClientCore.CONFIG.save();
-            rebuild();
-        }).bounds(x, y, w, 26).build());
-    }
+    @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float delta) {
+        g.fill(0,0,width,height,0xB9000000);
+        g.fill(left-1,top-1,left+panelW+1,top+panelH+1,0xFF080E17);
+        g.fill(left,top,left+panelW,top+panelH,0xF20D1724);
+        g.fill(left,top,left+panelW,top+3,0xFF9BFF45);
+        g.fill(left,top+4,left+panelW,top+39,0xFF111F2E);
+        g.text(font,"CORE CLIENT",left+18,top+13,0xFF9BFF45,true);
+        g.text(font,"CONTROL CENTER  /  FABRIC",left+126,top+14,0xFF8395A8,false);
+        g.fill(left+panelW-35,top+9,left+panelW-10,top+33,0xFF243344);
+        g.text(font,"X",left+panelW-27,top+17,0xFFE7EDF4,true);
 
-    private void addToggle(String title, String subtitle, java.util.function.Supplier<Boolean> get,
-                           java.util.function.Consumer<Boolean> set, int x, int y, int w) {
-        addRenderableWidget(Button.builder(Component.literal(title + "  " + (get.get() ? "ON" : "OFF")), b -> {
-            set.accept(!get.get());
-            ClientCore.CONFIG.save();
-            rebuild();
-        }).bounds(x, y, w, 28).build());
-    }
+        String[] labels={"HUD","VISUAL","KEYS","LAYOUT","SETTINGS"};
+        int tabGap=5, tabW=(panelW-36-tabGap*4)/5;
+        for(int i=0;i<5;i++) {
+            int x=left+18+i*(tabW+tabGap), y=top+48;
+            boolean active=page.ordinal()==i, hover=mx>=x&&mx<=x+tabW&&my>=y&&my<=y+30;
+            g.fill(x,y,x+tabW,y+30,active?0xFF263D32:hover?0xFF203044:0xFF172535);
+            if(active) g.fill(x,y,x+tabW,y+2,0xFF9BFF45);
+            g.text(font,labels[i],x+Math.max(8,(tabW-font.width(labels[i]))/2),y+11,active?0xFFB9FF83:0xFFB8C5D2,true);
+        }
+        String heading=page==Page.HUD?"HUD MODULES":page==Page.VISUAL?"VISUAL CUSTOMIZATION":page==Page.KEYBINDS?"KEYBIND CONFIGURATION":page==Page.LAYOUT?"HUD POSITIONING":"CLIENT SETTINGS";
+        g.text(font,heading,left+18,top+86,0xFFF1F5F9,true);
+        g.fill(left+12,contentTop()-5,left+panelW-12,contentTop()-4,0xFF2A3A49);
 
-    private void rebuild() {
-        clearWidgets();
-        init();
-    }
-
-    @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
-        g.fill(0, 0, width, height, 0xB0000000);
-        g.fill(left, top, left + panelW, top + panelH, 0xF20C1420);
-        g.fill(left, top, left + panelW, top + 2, 0xFF9BFF45);
-        g.fill(left + 1, top + 1, left + panelW - 1, top + 39, 0xFF111D2A);
-        g.text(font, "CORE CLIENT", left + 12, top + 12, 0xFF9BFF45, true);
-        g.text(font, page == Page.HUD ? "HUD MODULES" : page == Page.VISUAL ? "VISUALS" :
-            page == Page.KEYBINDS ? "KEYBINDS" : page == Page.LAYOUT ? "HUD LAYOUT" : "SETTINGS",
-            left + 112, top + 12, 0xFFF1F5F9, true);
-        g.fill(left + 10, top + 76, left + panelW - 10, top + 77, 0xFF263342);
-        super.extractRenderState(g, mx, my, delta);
+        int cols=columns(), cw=cellW(), rows=(count()+cols-1)/cols;
+        for(int i=0;i<count();i++) {
+            int col=i%cols,row=i/cols;
+            int x=left+18+col*(cw+9), y=contentTop()+row*(ROW_H+GAP)-scroll;
+            if(y+ROW_H<contentTop()||y>contentBottom()) continue;
+            boolean hover=mx>=x&&mx<=x+cw&&my>=y&&my<=y+ROW_H&&my>=contentTop()&&my<=contentBottom();
+            g.fill(x,y,x+cw,y+ROW_H,hover?0xFF203345:0xFF142333);
+            g.fill(x,y,x+3,y+ROW_H,0xFF9BFF45);
+            g.text(font,itemName(i),x+12,y+8,0xFFE7EDF4,true);
+            String value=itemValue(i);
+            boolean on=(page==Page.HUD||page==Page.VISUAL)&&itemEnabled(i);
+            int valueColor=on?0xFF9BFF45:0xFF9BAABD;
+            int valueW=font.width(value);
+            g.fill(x+cw-valueW-19,y+8,x+cw-10,y+29,on?0xFF24442E:0xFF263342);
+            g.text(font,value,x+cw-valueW-14,y+15,valueColor,true);
+        }
+        int rowsHeight=rows*(ROW_H+GAP), viewH=contentBottom()-contentTop();
+        if(rowsHeight>viewH) {
+            int trackX=left+panelW-8;
+            g.fill(trackX,contentTop(),trackX+2,contentBottom(),0xFF263747);
+            int thumbH=Math.max(22,viewH*viewH/rowsHeight);
+            int maxScroll=rowsHeight-viewH;
+            int thumbY=contentTop()+(maxScroll==0?0:(viewH-thumbH)*scroll/maxScroll);
+            g.fill(trackX-1,thumbY,trackX+3,thumbY+thumbH,0xFF9BFF45);
+        }
+        g.text(font,"SCROLL TO SEE MORE  ·  CLICK A CARD TO CHANGE",left+18,top+panelH-10,0xFF718398,false);
+        super.extractRenderState(g,mx,my,delta);
     }
 
     @Override public boolean isPauseScreen() { return false; }
