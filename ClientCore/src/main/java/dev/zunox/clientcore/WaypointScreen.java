@@ -147,7 +147,7 @@ public final class WaypointScreen extends Screen {
         g.fill(left, top, left + panelW, top + 3, 0xFF9BFF45);
         g.fill(left, top + 49, left + panelW, top + 50, 0xFF202B34);
 
-        g.fill(left + 17, top + 11, left + 45, top + 39, 0xFF1B3028);
+        g.fill(left + 17, top + 11, left + 45, top + 39, 0xFF17241D);
         g.fill(left + 17, top + 11, left + 45, top + 14, 0xFF9BFF45);
         drawText(g, "W", left + 27, top + 20, 0xFF9BFF45, true);
         drawText(g, "WAYPOINTS", left + 56, top + 11, 0xFFF1F5F9, true);
@@ -178,10 +178,10 @@ public final class WaypointScreen extends Screen {
             boolean active = index == selected;
             boolean hover = mx >= left + 16 && mx <= left + panelW - 16
                     && my >= y && my <= y + ROW_H;
-            int bg = active ? 0xFF1D352B : hover ? 0xFF182938 : 0xFF10171E;
+            int bg = active ? 0xFF17241D : hover ? 0xFF18251D : 0xFF10171E;
             g.fill(left + 16, y, left + panelW - 16, y + ROW_H, bg);
             g.fill(left + 16, y, left + 19, y + ROW_H,
-                    active ? 0xFF9BFF45 : 0xFF32495B);
+                    active ? 0xFF9BFF45 : 0xFF26323A);
 
             drawText(g, fit(point.name(), Math.max(60, panelW / 3)),
                     left + 28, y + 7, 0xFFF0F4F0, true);
@@ -210,7 +210,7 @@ public final class WaypointScreen extends Screen {
             boolean disabled = (i == 0 && !canSave())
                     || (i == 1 && selected < 0);
             int color = disabled ? 0xFF182330 : (i == 0 ? 0xFF25452E : 0xFF1B2B3A);
-            if (hover && !disabled) color = i == 0 ? 0xFF315B38 : 0xFF263B4D;
+            if (hover && !disabled) color = i == 0 ? 0xFF315B38 : 0xFF26323A;
             g.fill(x, by, x + bw, by + 30, color);
             if (i == 0 && !disabled) g.fill(x, by, x + bw, by + 2, 0xFF9BFF45);
             String label = fit(labels[i], bw - 12);
