@@ -45,7 +45,7 @@ public final class ClientCore implements ClientModInitializer {
   CONFIG.save();LOG.info("Saved waypoint at {}, {}, {}",c.player.getX(),c.player.getY(),c.player.getZ());
  }
  public static final class Config {
-  public boolean hudEnabled=true,showFps=true,showCoords=true,showBiome=true,showArmor=true;
+  public boolean hudEnabled=true,showFps=true,showCoords=true,showBiome=true,showArmor=true;\n  public boolean showCps=false,showKeystrokes=false,customCrosshair=false,zoomEnabled=false,fullbright=false;
   public List<Point> waypoints=new ArrayList<>();
   static Config load(){try{if(Files.exists(CONFIG_FILE)){Config c=GSON.fromJson(Files.readString(CONFIG_FILE),Config.class);if(c!=null){if(c.waypoints==null)c.waypoints=new ArrayList<>();return c;}}}catch(Exception e){LOG.error("Config load failed; defaults used",e);}return new Config();}
   public void save(){try{Files.createDirectories(CONFIG_FILE.getParent());Files.writeString(CONFIG_FILE,GSON.toJson(this));}catch(Exception e){LOG.error("Config save failed",e);}}
