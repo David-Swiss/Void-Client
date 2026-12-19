@@ -187,7 +187,8 @@ public final class WaypointScreen extends Screen {
                     left + 28, y + 7, 0xFFEAF0F6, true);
             String details = String.format(java.util.Locale.ROOT, "X %.1f   Y %.1f   Z %.1f",
                     point.x(), point.y(), point.z());
-            drawText(g, details, left + 28, y + 23, 0xFF8296AA, false);
+            drawText(g, fit(details, Math.max(70, panelW / 3)), left + 28, y + 23,
+                    0xFF8296AA, false);
 
             String dimension = point.dimension();
             if (mc.level != null && mc.player != null
