@@ -81,6 +81,7 @@ final class AutoUpdater {
     throw new IOException("SHA-256 verification failed");
    Files.write(pending,file.body());
    launchInstaller(target,pending);
+   STAGED.set(true);
    MESSAGE.set("Update "+tag+" ist geladen und geprüft. Bitte Minecraft vollständig beenden; die Mod wird dann ersetzt.");
   }catch(Exception e){
    ClientCore.LOG.warn("Core Client update check failed: {}",e.toString());
