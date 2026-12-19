@@ -11,7 +11,7 @@ public final class Hud {
   if(ClientCore.CONFIG==null||c.player==null||c.level==null||c.gui.hud.isHidden())return;
   var cfg=ClientCore.CONFIG;
   boolean enabled=cfg.hudEnabled;
-  int rows=enabled?((cfg.showFps?1:0)+(cfg.showCoords?1:0)+(cfg.showBiome?1:0)+(cfg.showArmor?1:0)+(cfg.showCps?1:0)+(cfg.showKeystrokes?4:0)+(cfg.showDirection?1:0)+(cfg.showClock?1:0)):0;
+  int rows=enabled?((cfg.showFps?1:0)+(cfg.showCoords?1:0)+(cfg.showBiome?1:0)+(cfg.showArmor?1:0)+(cfg.showCps?1:0)+(cfg.showKeystrokes?6:0)+(cfg.showDirection?1:0)+(cfg.showClock?1:0)):0;
   if(rows>0){
    int x=7,y=7;
    int panelWidth=0;
