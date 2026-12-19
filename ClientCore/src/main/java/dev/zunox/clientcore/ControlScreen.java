@@ -8,7 +8,8 @@ import net.minecraft.network.chat.Component;
 
 public final class ControlScreen extends Screen {
     private enum Page { HUD, VISUAL, KEYBINDS, SETTINGS }
-    private Page page = Page.HUD;\n    private String waitingForKey;
+    private Page page = Page.HUD;
+    private String waitingForKey;
     private int left, top, panelW, panelH;
 
     public ControlScreen() { super(Component.literal("Core Client")); }
@@ -41,6 +42,13 @@ public final class ControlScreen extends Screen {
             addToggle("Custom Crosshair", "Personalize your crosshair", () -> ClientCore.CONFIG.customCrosshair, v -> ClientCore.CONFIG.customCrosshair = v, contentX, top + 112, cardW);
             addToggle("Zoom", "Client-side zoom toggle", () -> ClientCore.CONFIG.zoomEnabled, v -> ClientCore.CONFIG.zoomEnabled = v, contentX + cardW + 14, top + 112, cardW);
             addToggle("Fullbright", "Increase world brightness", () -> ClientCore.CONFIG.fullbright, v -> ClientCore.CONFIG.fullbright = v, contentX, top + 190, cardW);
+        } else if (page == Page.KEYBINDS) {
+            addKeybind("Open Menu", "menu", ClientCore.menu, contentX, top + 105, contentW);
+            addKeybind("Add Waypoint", "waypoint", ClientCore.waypoint, contentX, top + 155, contentW);
+            addKeybind("Toggle HUD", "hud", ClientCore.hud, contentX, top + 205, contentW);
+            addKeybind("Hold Zoom", "zoom", ClientCore.zoom, contentX, top + 255, contentW);
+            addKeybind("Toggle Fullbright", "fullbright", ClientCore.fullbright, contentX, top + 305, contentW);
+            addKeybind("Toggle Crosshair", "crosshair", ClientCore.crosshair, contentX, top + 355, contentW);
         } else {
             addRenderableWidget(Button.builder(Component.literal("RESET HUD MODULES"), b -> {
                 ClientCore.CONFIG.hudEnabled = true;
