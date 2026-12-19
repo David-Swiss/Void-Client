@@ -35,10 +35,10 @@ public final class ControlScreen extends Screen {
 
     private int rawCount() {
         return switch (page) {
-            case HUD -> 11;
+            case HUD -> 14;
             case VISUAL -> 3;
             case KEYBINDS -> 7;
-            case LAYOUT -> 11;
+            case LAYOUT -> 14;
             case SETTINGS -> 3;
         };
     }
@@ -57,10 +57,10 @@ public final class ControlScreen extends Screen {
 
     private String itemName(int i) {
         return switch (page) {
-            case HUD -> new String[]{"FPS Counter","CPS Counter","Keystrokes","Coordinates","Armor HUD","Biome","Direction","World Clock","Memory Usage","Session Timer","HUD Master"}[i];
+            case HUD -> new String[]{"FPS Counter","CPS Counter","Keystrokes","Coordinates","Armor HUD","Biome","Direction","World Clock","Memory Usage","Session Timer","HUD Master","Ping Display","Durability HUD","Active Effects"}[i];
             case VISUAL -> new String[]{"Custom Crosshair","Zoom","Fullbright"}[i];
             case KEYBINDS -> new String[]{"Open Menu","Open Waypoints","Toggle HUD","Hold Zoom","Toggle Fullbright","Toggle Crosshair","Open Inventory"}[i];
-            case LAYOUT -> new String[]{"FPS Position","Coordinates Position","Biome Position","Armor Position","CPS Position","Keystrokes Position","Direction Position","Clock Position","Memory Position","Session Timer Position","Open HUD Editor"}[i];
+            case LAYOUT -> new String[]{"FPS Position","Coordinates Position","Biome Position","Armor Position","CPS Position","Keystrokes Position","Direction Position","Clock Position","Memory Position","Session Timer Position","Ping Position","Durability Position","Effects Position","Open HUD Editor"}[i];
             case SETTINGS -> new String[]{"Reset HUD Modules","Reset Visual Modules","Reset All Keybinds"}[i];
         };
     }
@@ -73,6 +73,8 @@ public final class ControlScreen extends Screen {
                 case 4 -> ClientCore.CONFIG.showArmor; case 5 -> ClientCore.CONFIG.showBiome;
                 case 6 -> ClientCore.CONFIG.showDirection; case 7 -> ClientCore.CONFIG.showClock;
                 case 8 -> ClientCore.CONFIG.showMemory; case 9 -> ClientCore.CONFIG.showSessionTime;
+                case 11 -> ClientCore.CONFIG.showPing; case 12 -> ClientCore.CONFIG.showDurability;
+                case 13 -> ClientCore.CONFIG.showEffects;
                 default -> ClientCore.CONFIG.hudEnabled;
             };
             case VISUAL -> switch (i) {
@@ -96,6 +98,9 @@ public final class ControlScreen extends Screen {
                 "Show the current in-game world time.",
                 "Show Java memory usage and its configured limit.",
                 "Show time elapsed since Core Client started.",
+                "Display your current network ping in milliseconds.",
+                "Show remaining durability for armor and the held item.",
+                "List active status effects and their remaining time.",
                 "Enable or disable every HUD module."
             }[i];
             case VISUAL -> new String[]{
@@ -112,7 +117,7 @@ public final class ControlScreen extends Screen {
                 "Choose the key that toggles the crosshair.",
                 "Choose the key that opens the inventory view."
             }[i];
-            case LAYOUT -> i==10 ? "Open the editor and drag each HUD module freely." : "Cycle through the four screen corners.";
+            case LAYOUT -> i==13 ? "Open the editor and drag each HUD module freely." : "Cycle through the four screen corners.";
             case SETTINGS -> new String[]{
                 "Restore the default HUD module visibility.",
                 "Turn off custom visual modules.",
@@ -152,7 +157,8 @@ public final class ControlScreen extends Screen {
             case 2 -> ClientCore.CONFIG.biomePos; case 3 -> ClientCore.CONFIG.armorPos;
             case 4 -> ClientCore.CONFIG.cpsPos; case 5 -> ClientCore.CONFIG.keysPos;
             case 6 -> ClientCore.CONFIG.directionPos; case 7 -> ClientCore.CONFIG.clockPos;
-            case 8 -> ClientCore.CONFIG.memoryPos; default -> ClientCore.CONFIG.sessionPos;
+            case 8 -> ClientCore.CONFIG.memoryPos; case 9 -> ClientCore.CONFIG.sessionPos;
+            case 10 -> ClientCore.CONFIG.pingPos; case 11 -> ClientCore.CONFIG.durabilityPos; default -> ClientCore.CONFIG.effectsPos;
         };
     }
     private void setPosition(int i, int v) {
@@ -161,7 +167,8 @@ public final class ControlScreen extends Screen {
             case 2 -> ClientCore.CONFIG.biomePos=v; case 3 -> ClientCore.CONFIG.armorPos=v;
             case 4 -> ClientCore.CONFIG.cpsPos=v; case 5 -> ClientCore.CONFIG.keysPos=v;
             case 6 -> ClientCore.CONFIG.directionPos=v; case 7 -> ClientCore.CONFIG.clockPos=v;
-            case 8 -> ClientCore.CONFIG.memoryPos=v; default -> ClientCore.CONFIG.sessionPos=v;
+            case 8 -> ClientCore.CONFIG.memoryPos=v; case 9 -> ClientCore.CONFIG.sessionPos=v;
+            case 10 -> ClientCore.CONFIG.pingPos=v; case 11 -> ClientCore.CONFIG.durabilityPos=v; default -> ClientCore.CONFIG.effectsPos=v;
         }
     }
 
@@ -179,6 +186,9 @@ public final class ControlScreen extends Screen {
                 case 8 -> ClientCore.CONFIG.showMemory=!ClientCore.CONFIG.showMemory;
                 case 9 -> ClientCore.CONFIG.showSessionTime=!ClientCore.CONFIG.showSessionTime;
                 case 10 -> ClientCore.CONFIG.hudEnabled=!ClientCore.CONFIG.hudEnabled;
+                case 11 -> ClientCore.CONFIG.showPing=!ClientCore.CONFIG.showPing;
+                case 12 -> ClientCore.CONFIG.showDurability=!ClientCore.CONFIG.showDurability;
+                case 13 -> ClientCore.CONFIG.showEffects=!ClientCore.CONFIG.showEffects;
             }
         } else if (page == Page.VISUAL) {
             if(i==0) ClientCore.CONFIG.customCrosshair=!ClientCore.CONFIG.customCrosshair;
@@ -187,9 +197,9 @@ public final class ControlScreen extends Screen {
         } else if (page == Page.KEYBINDS) {
             waitingForKey = bindingId(i);
         } else if (page == Page.LAYOUT) {
-            if(i==10) { minecraft.gui.setScreen(new HudEditorScreen()); return; }
+            if(i==13) { minecraft.gui.setScreen(new HudEditorScreen()); return; }
             setPosition(i,(position(i)+1)%4);
-            String id=new String[]{"fps","coords","biome","armor","cps","keys","direction","clock","memory","session"}[i];
+            String id=new String[]{"fps","coords","biome","armor","cps","keys","direction","clock","memory","session","ping","durability","effects"}[i];
             ClientCore.CONFIG.hudX.remove(id); ClientCore.CONFIG.hudY.remove(id);
         } else if (page == Page.SETTINGS) {
             if(i==0) {
@@ -198,7 +208,12 @@ public final class ControlScreen extends Screen {
                 ClientCore.CONFIG.showBiome=true; ClientCore.CONFIG.showDirection=true;
                 ClientCore.CONFIG.showClock=false; ClientCore.CONFIG.showCps=false;
                 ClientCore.CONFIG.showKeystrokes=false; ClientCore.CONFIG.showMemory=false;
-                ClientCore.CONFIG.showSessionTime=false;
+                ClientCore.CONFIG.showSessionTime=false; ClientCore.CONFIG.showPing=true;
+                ClientCore.CONFIG.showDurability=false; ClientCore.CONFIG.showEffects=false;
+                ClientCore.CONFIG.fpsPos=0;ClientCore.CONFIG.coordsPos=0;ClientCore.CONFIG.biomePos=0;ClientCore.CONFIG.armorPos=0;
+                ClientCore.CONFIG.cpsPos=1;ClientCore.CONFIG.keysPos=1;ClientCore.CONFIG.directionPos=0;ClientCore.CONFIG.clockPos=0;
+                ClientCore.CONFIG.memoryPos=1;ClientCore.CONFIG.sessionPos=1;ClientCore.CONFIG.pingPos=0;
+                ClientCore.CONFIG.durabilityPos=3;ClientCore.CONFIG.effectsPos=3;
                 ClientCore.CONFIG.hudX.clear(); ClientCore.CONFIG.hudY.clear();
             } else if(i==1) {
                 ClientCore.CONFIG.customCrosshair=false; ClientCore.CONFIG.zoomEnabled=false;
@@ -233,8 +248,10 @@ public final class ControlScreen extends Screen {
         searchFocused=false;
         if(mx>=contentLeft() && mx<=contentRight() && my>=contentTop() && my<=contentBottom()) {
             int colW=cellW(), cols=columns(), gap=9;
-            int col=(int)((mx-contentLeft())/(colW+gap));
-            if(col<0 || col>=cols) return true;
+            int relativeX=(int)mx-contentLeft();
+            int stride=colW+gap;
+            int col=relativeX/stride;
+            if(col<0 || col>=cols || relativeX%stride>=colW) return true;
             int row=(int)((my-contentTop()+scroll)/(ROW_H+GAP));
             int visibleIndex=row*cols+col;
             if(visibleIndex>=0 && visibleIndex<count()) { activate(visibleItems().get(visibleIndex)); return true; }
@@ -247,7 +264,7 @@ public final class ControlScreen extends Screen {
             int rows=(count()+columns()-1)/columns();
             int total=rows*(ROW_H+GAP);
             int max=Math.max(0,total-(contentBottom()-contentTop()));
-            scroll=Math.max(0,Math.min(max,scroll-(int)(vertical*ROW_H)));
+            scroll=Math.max(0,Math.min(max,scroll-(int)Math.round(vertical*ROW_H)));
             return true;
         }
         return super.mouseScrolled(mx,my,horizontal,vertical);
