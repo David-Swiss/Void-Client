@@ -25,9 +25,11 @@ public final class ControlScreen extends Screen {
     }
 
     private int contentTop() { return top + 91; }
+    private int contentLeft() { return left + 158; }
+    private int contentRight() { return left + panelW - 18; }
     private int contentBottom() { return top + panelH - 16; }
     private int columns() { return 1; }
-    private int cellW() { return (panelW - 36 - (columns() - 1) * 9) / columns(); }
+    private int cellW() { return (contentRight() - contentLeft() - (columns() - 1) * 9) / columns(); }
 
     private int count() {
         return switch (page) {
@@ -156,19 +158,17 @@ public final class ControlScreen extends Screen {
         int button=event.button();
         if(button != 0) return super.mouseClicked(event,doubleClick);
         if(mx>=left+panelW-34 && mx<=left+panelW-10 && my>=top+9 && my<=top+33) { onClose(); return true; }
-        String[] tabs={"HUD","VISUAL","KEYS","LAYOUT","SETTINGS"};
         Page[] pages=Page.values();
-        int tabGap=5, tabW=(panelW-36-tabGap*4)/5;
-        for(int i=0;i<5;i++) {
-            int x=left+18+i*(tabW+tabGap);
-            if(mx>=x && mx<=x+tabW && my>=top+48 && my<=top+78) {
+        for(int i=0;i<pages.length;i++) {
+            int x=left+12, y=top+58+i*42, w=132, h=34;
+            if(mx>=x && mx<=x+w && my>=y && my<=y+h) {
                 if(page!=pages[i]) { page=pages[i]; scroll=0; waitingForKey=null; }
                 return true;
             }
         }
-        if(mx>=left+12 && mx<=left+panelW-12 && my>=contentTop() && my<=contentBottom()) {
+        if(mx>=contentLeft() && mx<=contentRight() && my>=contentTop() && my<=contentBottom()) {
             int colW=cellW(), cols=columns(), gap=9;
-            int col=(int)((mx-(left+18))/(colW+gap));
+            int col=(int)((mx-contentLeft())/(colW+gap));
             if(col<0 || col>=cols) return true;
             int row=(int)((my-contentTop()+scroll)/(ROW_H+GAP));
             int index=row*cols+col;
@@ -209,23 +209,28 @@ public final class ControlScreen extends Screen {
         g.fill(left+panelW-35,top+9,left+panelW-10,top+33,0xFF243344);
         g.text(font,"X",left+panelW-27,top+17,0xFFE7EDF4,true);
 
-        String[] labels={"HUD","VISUAL","KEYS","LAYOUT","SETTINGS"};
-        int tabGap=5, tabW=(panelW-36-tabGap*4)/5;
+        g.fill(left+1,top+40,left+148,top+panelH-1,0xFF0A121D);
+        g.fill(left+147,top+40,left+148,top+panelH-1,0xFF263747);
+        String[] labels={"HUD","VISUALS","KEYBINDS","LAYOUT","SETTINGS"};
+        String[] icons={"▦","◈","⌨","↗","⚙"};
         for(int i=0;i<5;i++) {
-            int x=left+18+i*(tabW+tabGap), y=top+48;
-            boolean active=page.ordinal()==i, hover=mx>=x&&mx<=x+tabW&&my>=y&&my<=y+30;
-            g.fill(x,y,x+tabW,y+30,active?0xFF263D32:hover?0xFF203044:0xFF172535);
-            if(active) g.fill(x,y,x+tabW,y+2,0xFF9BFF45);
-            g.text(font,labels[i],x+Math.max(8,(tabW-font.width(labels[i]))/2),y+11,active?0xFFB9FF83:0xFFB8C5D2,true);
+            int x=left+12, y=top+58+i*42, w=132, h=34;
+            boolean active=page.ordinal()==i, hover=mx>=x&&mx<=x+w&&my>=y&&my<=y+h;
+            g.fill(x,y,x+w,y+h,active?0xFF263D32:hover?0xFF203044:0x00000000);
+            if(active) g.fill(x,y+5,x+3,y+h-5,0xFF9BFF45);
+            g.text(font,icons[i],x+11,y+12,active?0xFF9BFF45:0xFF8194A8,true);
+            g.text(font,labels[i],x+34,y+12,active?0xFFE8F5E8:0xFF9EADBD,true);
         }
+        g.text(font,"CORE CLIENT",left+17,top+panelH-31,0xFF9BFF45,true);
+        g.text(font,"FABRIC  /  26.3",left+17,top+panelH-19,0xFF718398,false);
         String heading=page==Page.HUD?"HUD MODULES":page==Page.VISUAL?"VISUAL CUSTOMIZATION":page==Page.KEYBINDS?"KEYBIND CONFIGURATION":page==Page.LAYOUT?"HUD POSITIONING":"CLIENT SETTINGS";
-        g.text(font,heading,left+18,top+86,0xFFF1F5F9,true);
-        g.fill(left+12,contentTop()-5,left+panelW-12,contentTop()-4,0xFF2A3A49);
+        g.text(font,heading,contentLeft(),top+68,0xFFF1F5F9,true);
+        g.fill(contentLeft(),contentTop()-5,contentRight(),contentTop()-4,0xFF2A3A49);
 
         int cols=columns(), cw=cellW(), rows=(count()+cols-1)/cols;
         for(int i=0;i<count();i++) {
             int col=i%cols,row=i/cols;
-            int x=left+18+col*(cw+9), y=contentTop()+row*(ROW_H+GAP)-scroll;
+            int x=contentLeft()+col*(cw+9), y=contentTop()+row*(ROW_H+GAP)-scroll;
             if(y<contentTop()||y+ROW_H>contentBottom()) continue;
             boolean hover=mx>=x&&mx<=x+cw&&my>=y&&my<=y+ROW_H&&my>=contentTop()&&my<=contentBottom();
             g.fill(x,y,x+cw,y+ROW_H,hover?0xFF203345:0xFF142333);
@@ -240,14 +245,14 @@ public final class ControlScreen extends Screen {
         }
         int rowsHeight=rows*(ROW_H+GAP), viewH=contentBottom()-contentTop();
         if(rowsHeight>viewH) {
-            int trackX=left+panelW-8;
+            int trackX=contentRight()+5;
             g.fill(trackX,contentTop(),trackX+2,contentBottom(),0xFF263747);
             int thumbH=Math.max(22,viewH*viewH/rowsHeight);
             int maxScroll=rowsHeight-viewH;
             int thumbY=contentTop()+(maxScroll==0?0:(viewH-thumbH)*scroll/maxScroll);
             g.fill(trackX-1,thumbY,trackX+3,thumbY+thumbH,0xFF9BFF45);
         }
-        g.text(font,"SCROLL TO SEE MORE  ·  CLICK A CARD TO CHANGE",left+18,top+panelH-10,0xFF718398,false);
+        g.text(font,"SCROLL  ·  CLICK TO CHANGE",contentLeft(),top+panelH-10,0xFF718398,false);
         super.extractRenderState(g,mx,my,delta);
     }
 
