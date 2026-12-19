@@ -110,7 +110,9 @@ public final class ClientCore implements ClientModInitializer {
   public boolean hudEnabled=true,showFps=true,showCoords=true,showBiome=true,showArmor=true;
   public boolean showCps=false,showKeystrokes=false,customCrosshair=false,zoomEnabled=false,fullbright=false;
   public boolean showDirection=true,showClock=false,showMemory=false,showSessionTime=false;
+  public boolean showPing=true,showDurability=false,showEffects=false;
   public int fpsPos=0,coordsPos=0,biomePos=0,armorPos=0,cpsPos=1,keysPos=1,directionPos=0,clockPos=0,memoryPos=1,sessionPos=1;
+  public int pingPos=0,durabilityPos=3,effectsPos=3;
   public int fullbrightKey=InputConstants.KEY_B,crosshairKey=InputConstants.KEY_H;
   public int menuKey=InputConstants.KEY_RSHIFT,waypointKey=InputConstants.KEY_F9,hudKey=InputConstants.KEY_F8,zoomKey=InputConstants.KEY_C,inventoryKey=InputConstants.KEY_I;
   public List<Point> waypoints=new ArrayList<>();
@@ -135,6 +137,7 @@ public final class ClientCore implements ClientModInitializer {
       c.cpsPos=Math.floorMod(c.cpsPos,4);c.keysPos=Math.floorMod(c.keysPos,4);
       c.directionPos=Math.floorMod(c.directionPos,4);c.clockPos=Math.floorMod(c.clockPos,4);
       c.memoryPos=Math.floorMod(c.memoryPos,4);c.sessionPos=Math.floorMod(c.sessionPos,4);
+      c.pingPos=Math.floorMod(c.pingPos,4);c.durabilityPos=Math.floorMod(c.durabilityPos,4);c.effectsPos=Math.floorMod(c.effectsPos,4);
       if(c.menuKey<=0)c.menuKey=InputConstants.KEY_RSHIFT;
       if(c.waypointKey<=0)c.waypointKey=InputConstants.KEY_F9;
       if(c.hudKey<=0)c.hudKey=InputConstants.KEY_F8;
