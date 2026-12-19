@@ -342,7 +342,7 @@ public final class ControlScreen extends Screen {
             String description=itemDescription(actual);
             description=fitText(description,Math.max(40,cw-30));
             g.text(font,description,x+14,y+34,0xFF91A2B3,false);
-            String value=itemValue(actual);
+            String value=fitText(itemValue(actual),Math.max(40,cw-38));
             boolean on=(page==Page.HUD||page==Page.VISUAL)&&itemEnabled(actual);
             if(page==Page.HUD||page==Page.VISUAL) {
                 int tx=x+cw-48, ty=y+12;
