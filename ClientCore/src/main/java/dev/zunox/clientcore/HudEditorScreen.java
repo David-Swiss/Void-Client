@@ -38,7 +38,7 @@ public final class HudEditorScreen extends Screen {
         return new int[]{(int)(x*sw),(int)(y*sh)};
     }
     private double defaultX(int i) { return (i%2==1)?0.78:0.02; }
-    private double defaultY(int i) { return (i%2==0)?0.04:0.82; }
+    private double defaultY(int i) { return 0.04+(i/2)*0.095; }
     private int moduleWidth(String id,String label) {
         if(id.equals("keys"))return 146;
         if(id.equals("durability")||id.equals("effects"))return 132;
