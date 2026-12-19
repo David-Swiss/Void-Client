@@ -291,6 +291,13 @@ public final class ControlScreen extends Screen {
         // Minecraft 26.3 uses SDL mouse-button IDs: left click is 1 (not GLFW's old 0).
         if(event.button() != 1) return super.mouseClicked(event,doubleClick);
         if(mx>=left+panelW-34 && mx<=left+panelW-10 && my>=top+9 && my<=top+33) { onClose(); return true; }
+        // Header navigation is only shown on wide layouts to avoid collisions on small screens.
+        if(panelW>=650 && my>=top+9 && my<=top+36) {
+            int navX=left+300;
+            if(mx>=navX && mx<=navX+78) { page=Page.HUD; scroll=0; waitingForKey=null; search=""; searchFocused=false; return true; }
+            if(mx>=navX+88 && mx<=navX+176) { page=Page.SETTINGS; scroll=0; waitingForKey=null; search=""; searchFocused=false; return true; }
+            if(mx>=navX+186 && mx<=navX+286) { minecraft.gui.setScreen(new WaypointScreen()); return true; }
+        }
         Page[] pages=Page.values();
         for(int i=0;i<pages.length;i++) {
             int x=left+10, y=top+54+i*35, w=Math.max(100,contentLeft()-left-20), h=30;
@@ -355,6 +362,19 @@ public final class ControlScreen extends Screen {
         smallText(g,"C",left+23,top+18,0xFF9BFF45,true);
         smallText(g,"CORE CLIENT",left+49,top+12,0xFFF0F5FA,true);
         smallText(g,"CLIENT CONTROL CENTER  /  FABRIC 26.3",left+49,top+27,0xFF8295A8,false);
+        if(panelW>=650) {
+            String[] nav={"MODS","SETTINGS","WAYPOINTS"};
+            int[] nx={left+300,left+388,left+486};
+            int[] nw={78,88,100};
+            for(int i=0;i<3;i++) {
+                boolean active=(i==0&&(page==Page.HUD||page==Page.VISUAL||page==Page.PERFORMANCE||page==Page.KEYBINDS||page==Page.LAYOUT))
+                    ||(i==1&&page==Page.SETTINGS);
+                g.fill(nx[i],top+10,nx[i]+nw[i],top+34,active?0xFF263D32:0xFF182534);
+                if(active) g.fill(nx[i],top+10,nx[i]+nw[i],top+12,0xFF9BFF45);
+                int tw=(int)Math.ceil(font.width(nav[i])*TEXT_SCALE);
+                smallText(g,nav[i],nx[i]+(nw[i]-tw)/2,top+18,active?0xFFEAF5E9:0xFF9EADBD,true);
+            }
+        }
         g.fill(left+panelW-158,top+13,left+panelW-48,top+34,0xFF172B25);
         g.fill(left+panelW-151,top+20,left+panelW-145,top+26,0xFF9BFF45);
         smallText(g,"CORE ONLINE",left+panelW-139,top+19,0xFFB9E9B5,true);
