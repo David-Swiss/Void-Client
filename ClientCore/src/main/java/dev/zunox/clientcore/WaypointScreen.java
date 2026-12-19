@@ -143,15 +143,15 @@ public final class WaypointScreen extends Screen {
         g.fill(0, 0, width, height, 0xC900050B);
         g.fill(left - 2, top - 2, left + panelW + 2, top + panelH + 2, 0xFF050A11);
         g.fill(left, top, left + panelW, top + panelH, 0xF20C1622);
-        g.fill(left, top, left + panelW, top + 50, 0xFF111E2C);
+        g.fill(left, top, left + panelW, top + 50, 0xFF0D141B);
         g.fill(left, top, left + panelW, top + 3, 0xFF9BFF45);
-        g.fill(left, top + 49, left + panelW, top + 50, 0xFF2A3B4C);
+        g.fill(left, top + 49, left + panelW, top + 50, 0xFF202B34);
 
         g.fill(left + 17, top + 11, left + 45, top + 39, 0xFF1B3028);
         g.fill(left + 17, top + 11, left + 45, top + 14, 0xFF9BFF45);
         drawText(g, "W", left + 27, top + 20, 0xFF9BFF45, true);
         drawText(g, "WAYPOINTS", left + 56, top + 11, 0xFFF1F5F9, true);
-        drawText(g, "SAVED LOCATIONS  /  CORE CLIENT", left + 56, top + 27, 0xFF8296AA, false);
+        drawText(g, "SAVED LOCATIONS  /  CORE CLIENT", left + 56, top + 27, 0xFF8A9890, false);
 
         String count = ClientCore.CONFIG.waypoints.size() + " / 100";
         int countWidth = (int)Math.ceil(font.width(count) * TEXT_SCALE);
@@ -159,8 +159,8 @@ public final class WaypointScreen extends Screen {
 
         drawText(g, "YOUR LOCATIONS", left + 18, top + 66, 0xFFE7EEF5, true);
         drawText(g, "Select an entry to remove it or keep it for later.", left + 18, top + 81,
-                0xFF8194A8, false);
-        g.fill(left + 16, listTop() - 8, left + panelW - 16, listTop() - 7, 0xFF263747);
+                0xFF89958F, false);
+        g.fill(left + 16, listTop() - 8, left + panelW - 16, listTop() - 7, 0xFF202B34);
 
         Minecraft mc = Minecraft.getInstance();
         int total = ClientCore.CONFIG.waypoints.size();
@@ -178,17 +178,17 @@ public final class WaypointScreen extends Screen {
             boolean active = index == selected;
             boolean hover = mx >= left + 16 && mx <= left + panelW - 16
                     && my >= y && my <= y + ROW_H;
-            int bg = active ? 0xFF1D352B : hover ? 0xFF182938 : 0xFF101C29;
+            int bg = active ? 0xFF1D352B : hover ? 0xFF182938 : 0xFF10171E;
             g.fill(left + 16, y, left + panelW - 16, y + ROW_H, bg);
             g.fill(left + 16, y, left + 19, y + ROW_H,
                     active ? 0xFF9BFF45 : 0xFF32495B);
 
             drawText(g, fit(point.name(), Math.max(60, panelW / 3)),
-                    left + 28, y + 7, 0xFFEAF0F6, true);
+                    left + 28, y + 7, 0xFFF0F4F0, true);
             String details = String.format(java.util.Locale.ROOT, "X %.1f   Y %.1f   Z %.1f",
                     point.x(), point.y(), point.z());
             drawText(g, fit(details, Math.max(70, panelW / 3)), left + 28, y + 23,
-                    0xFF8296AA, false);
+                    0xFF8A9890, false);
 
             String dimension = point.dimension();
             if (mc.level != null && mc.player != null
@@ -224,7 +224,7 @@ public final class WaypointScreen extends Screen {
                     0xFFFFC66D, false);
         } else if (total > visibleRows()) {
             drawText(g, "SCROLL TO BROWSE", left + 18, top + panelH - 17,
-                    0xFF71869A, false);
+                    0xFF77847C, false);
         }
         super.extractRenderState(g, mx, my, delta);
     }
