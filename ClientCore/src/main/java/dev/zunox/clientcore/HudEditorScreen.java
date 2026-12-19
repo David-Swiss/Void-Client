@@ -112,8 +112,8 @@ public final class HudEditorScreen extends Screen {
         g.fill(0,0,width,height,0xB9000000);
         g.fill(12,12,width-12,height-12,0xF20D1724);
         g.fill(12,12,width-12,15,0xFF9BFF45);
-        g.text(font,"CORE CLIENT  /  HUD EDITOR",28,29,0xFF9BFF45,true);
-        g.text(font,"Drag modules to position them. Changes are saved when you release the mouse.",28,47,0xFF9EADBD,false);
+        smallText(g,"CORE CLIENT  /  HUD EDITOR",28,29,0xFF9BFF45,true);
+        smallText(g,"Drag modules to position them. Changes are saved when you release the mouse.",28,47,0xFF9EADBD,false);
         int i=0;
         for(var entry:labels.entrySet()) {
             int[] p=position(entry.getKey(),i++);
@@ -121,9 +121,9 @@ public final class HudEditorScreen extends Screen {
             boolean active=entry.getKey().equals(selected);
             g.fill(p[0],p[1],p[0]+w,p[1]+17,active?0xFF315B37:0xD90A1020);
             g.fill(p[0],p[1],p[0]+3,p[1]+17,0xFF9BFF45);
-            g.text(font,entry.getValue(),p[0]+10,p[1]+4,0xFFF1F5F9,true);
+            smallText(g,entry.getValue(),p[0]+10,p[1]+4,0xFFF1F5F9,true);
         }
-        g.text(font,"ESC  ·  BACK TO CLIENT",28,height-28,0xFF9BFF45,true);
+        smallText(g,"ESC  ·  BACK TO CLIENT",28,height-28,0xFF9BFF45,true);
         super.extractRenderState(g,mx,my,delta);
     }
     @Override public boolean isPauseScreen() { return false; }
