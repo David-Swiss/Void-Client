@@ -26,6 +26,7 @@ public final class HudEditorScreen extends Screen {
     public HudEditorScreen() {
         super(Component.literal("Core Client HUD Editor"));
         labels.put("fps","FPS");
+        labels.put("fpsGraph","FPS Graph");
         labels.put("coords","Coordinates");
         labels.put("biome","Biome");
         labels.put("armor","Armor");
@@ -59,10 +60,11 @@ public final class HudEditorScreen extends Screen {
     private double defaultY(int i) { return 0.04+(i/2)*0.095; }
     private int moduleWidth(String id,String label) {
         if(id.equals("keys"))return 96;
+        if(id.equals("fpsGraph"))return 124;
         return Math.max(60,(int)Math.ceil(font.width(label)*TEXT_SCALE)+14);
     }
 
-    private int moduleHeight(String id) { return id.equals("keys") ? 38 : 17; }
+    private int moduleHeight(String id) { return id.equals("keys") ? 38 : id.equals("fpsGraph") ? 30 : 17; }
 
     private void move(String id,double x,double y) {
         int sw=Minecraft.getInstance().getWindow().getGuiScaledWidth();
@@ -123,7 +125,10 @@ public final class HudEditorScreen extends Screen {
             boolean active=entry.getKey().equals(selected);
             g.fill(p[0],p[1],p[0]+w,p[1]+moduleHeight(entry.getKey()),active?0xFF315B37:0xD90A1020);
             g.fill(p[0],p[1],p[0]+3,p[1]+moduleHeight(entry.getKey()),0xFF9BFF45);
-            smallText(g,entry.getValue(),p[0]+10,p[1]+4,0xFFF1F5F9,true);
+            if(entry.getKey().equals("fpsGraph")) {
+                g.fill(p[0]+8,p[1]+8,p[0]+116,p[1]+24,0xFF172635);
+                for(int bar=0;bar<12;bar++) { int bh=3+(bar*7%13); g.fill(p[0]+10+bar*8,p[1]+23-bh,p[0]+15+bar*8,p[1]+23,0xFF9BFF45); }
+            } else smallText(g,entry.getValue(),p[0]+10,p[1]+4,0xFFF1F5F9,true);
         }
         smallText(g,"ESC  ·  BACK TO CLIENT",28,height-28,0xFF9BFF45,true);
         super.extractRenderState(g,mx,my,delta);
