@@ -11,14 +11,14 @@ public final class Hud {
   Minecraft c=Minecraft.getInstance();
   if(ClientCore.CONFIG==null||c.player==null||c.level==null||c.gui.hud.isHidden())return;
   var cfg=ClientCore.CONFIG;
-  int rows=(cfg.hudEnabled&&cfg.showFps?1:0)+(cfg.hudEnabled&&cfg.showCoords?1:0)+(cfg.hudEnabled&&cfg.showBiome?1:0)+(cfg.hudEnabled&&cfg.showArmor?1:0)+(cfg.hudEnabled&&cfg.showCps?1:0)+(cfg.hudEnabled&&cfg.showKeystrokes?1:0);
+  int rows=(cfg.hudEnabled&&cfg.showFps?1:0)+(cfg.hudEnabled&&cfg.showCoords?1:0)+(cfg.hudEnabled&&cfg.showBiome?1:0)+(cfg.hudEnabled&&cfg.showArmor?1:0)+(cfg.hudEnabled&&cfg.showCps?1:0)+(cfg.hudEnabled&&cfg.showKeystrokes?1:0)+(cfg.hudEnabled&&cfg.showDirection?1:0)+(cfg.hudEnabled&&cfg.showClock?1:0);
   if(rows>0){int x=9,y=9;g.fill(5,5,220,13+rows*12,0xB20A1020);
    if(cfg.showFps&&cfg.hudEnabled){line(g,c,"FPS  "+c.getFps(),x,y,0xFF9BFF45);y+=12;}
    if(cfg.showCoords&&cfg.hudEnabled){line(g,c,String.format(Locale.ROOT,"XYZ  %.1f %.1f %.1f",c.player.getX(),c.player.getY(),c.player.getZ()),x,y,0xFFE8EDF5);y+=12;}
    if(cfg.showBiome&&cfg.hudEnabled){String b=c.level.getBiome(c.player.blockPosition()).unwrapKey().map(k->k.location().getPath()).orElse("unknown");line(g,c,"BIOME  "+b,x,y,0xFFE8EDF5);y+=12;}
    if(cfg.showArmor&&cfg.hudEnabled){line(g,c,"ARMOR  "+c.player.getArmorValue(),x,y,0xFFE8EDF5);y+=12;}
    if(cfg.showCps&&cfg.hudEnabled){line(g,c,"CPS  L "+ClientCore.leftCps+"  R "+ClientCore.rightCps,x,y,0xFFE8EDF5);y+=12;}
-   if(cfg.showKeystrokes&&cfg.hudEnabled)drawKeys(g,c, x,y);
+   if(cfg.showKeystrokes&&cfg.hudEnabled){drawKeys(g,c, x,y);y+=12;}\n   if(cfg.showDirection&&cfg.hudEnabled){line(g,c,"FACING  "+c.player.getDirection().getName().toUpperCase(Locale.ROOT),x,y,0xFFE8EDF5);y+=12;}\n   if(cfg.showClock&&cfg.hudEnabled){line(g,c,"TIME  "+(c.level.getDayTime()%24000L),x,y,0xFFE8EDF5);}
   }
   if(cfg.customCrosshair&&c.options.getCameraType().isFirstPerson()&&!c.gui.hud.isHidden()){
    int cx=c.getWindow().getGuiScaledWidth()/2,cy=c.getWindow().getGuiScaledHeight()/2;
