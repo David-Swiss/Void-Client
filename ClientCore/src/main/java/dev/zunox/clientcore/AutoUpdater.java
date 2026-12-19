@@ -3,7 +3,6 @@ package dev.zunox.clientcore;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.minecraft.client.Minecraft;
-import net.minecraft.network.chat.Component;
 import net.fabricmc.loader.api.FabricLoader;
 
 import java.io.IOException;
@@ -37,7 +36,7 @@ final class AutoUpdater {
  static void tick(Minecraft client){
   if(client.player==null)return;
   String message=MESSAGE.getAndSet(null);
-  if(message!=null)client.gui.getChat().addMessage(Component.literal("[Core Client] "+message));
+  if(message!=null)ClientCore.LOG.info("[Core Client] {}",message);
  }
  private static void checkAndStage(){
   try{
