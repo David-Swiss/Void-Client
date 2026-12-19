@@ -2,6 +2,12 @@ package dev.zunox.clientcore;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.item.ItemStack;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Locale;
 
 public final class Hud {
@@ -19,6 +25,9 @@ public final class Hud {
    if(cfg.showCps)textAt(g,c,"cps","CPS L"+ClientCore.leftCps+" R"+ClientCore.rightCps,cfg.cpsPos,rows,0xFFE8EDF5);
    if(cfg.showDirection)textAt(g,c,"direction","DIR "+c.player.getDirection().getName().toUpperCase(Locale.ROOT),cfg.directionPos,rows,0xFFE8EDF5);
    if(cfg.showClock){long t=Math.floorMod(c.level.getGameTime()+6000L,24000L);textAt(g,c,"clock",String.format(Locale.ROOT,"TIME %02d:%02d",t/1000,(t%1000)*60/1000),cfg.clockPos,rows,0xFFE8EDF5);}
+   if(cfg.showPing){var connection=c.getConnection();var info=connection==null?null:connection.getPlayerInfo(c.player.getUUID());textAt(g,c,"ping",info==null?"PING --":"PING "+info.getLatency()+" ms",cfg.pingPos,rows,0xFFE8EDF5);}
+   if(cfg.showDurability)textAt(g,c,"durability",durabilitySummary(c),cfg.durabilityPos,rows,0xFFE8EDF5);
+   if(cfg.showEffects)effectsAt(g,c,cfg.effectsPos,rows);
    if(cfg.showMemory){Runtime r=Runtime.getRuntime();long used=(r.totalMemory()-r.freeMemory())/1_048_576L;long max=r.maxMemory()/1_048_576L;textAt(g,c,"memory",String.format(Locale.ROOT,"RAM %d / %d MB",used,max),cfg.memoryPos,rows,0xFFE8EDF5);}
    if(cfg.showSessionTime){long seconds=Math.max(0,(System.nanoTime()-ClientCore.SESSION_START_NANOS)/1_000_000_000L);textAt(g,c,"session",String.format(Locale.ROOT,"SESSION %02d:%02d:%02d",seconds/3600,(seconds%3600)/60,seconds%60),cfg.sessionPos,rows,0xFFE8EDF5);}
    if(cfg.showKeystrokes)keysAt(g,c,cfg.keysPos,rows);
@@ -56,6 +65,65 @@ public final class Hud {
   key(g,c,x+110,y+5,30,18,"RMB",c.mouseHandler.isRightPressed());
   g.text(c.font,ClientCore.leftCps+" CPS  |  "+ClientCore.rightCps+" CPS",x+78,y+29,0xFFB8C4D2,false);
   rows[p]++;
+ }
+ private static String durabilitySummary(Minecraft c){
+  var player=c.player;
+  return "DUR H "+durability(player.getItemBySlot(EquipmentSlot.HEAD))
+   +" C "+durability(player.getItemBySlot(EquipmentSlot.CHEST))
+   +" L "+durability(player.getItemBySlot(EquipmentSlot.LEGS))
+   +" B "+durability(player.getItemBySlot(EquipmentSlot.FEET))
+   +" M "+durability(player.getMainHandItem());
+ }
+ private static String durability(ItemStack stack){
+  if(stack.isEmpty())return "--";
+  if(!stack.isDamageableItem())return "N/A";
+  int max=stack.getMaxDamage();
+  if(max<=0)return "N/A";
+  int remaining=Math.max(0,max-stack.getDamageValue());
+  return (remaining*100/max)+"%";
+ }
+ private static void effectsAt(GuiGraphicsExtractor g,Minecraft c,int position,int[] rows){
+  List<MobEffectInstance> effects=new ArrayList<>(c.player.getActiveEffects());
+  effects.sort(Comparator.comparingInt(MobEffectInstance::getDuration));
+  List<String> lines=new ArrayList<>();
+  int shown=Math.min(5,effects.size());
+  for(int i=0;i<shown;i++){
+   MobEffectInstance effect=effects.get(i);
+   String name=effect.getEffect().value().getDisplayName().getString();
+   if(effect.getAmplifier()>0)name+=" "+(effect.getAmplifier()+1);
+   int ticks=effect.getDuration();
+   String time=effect.isInfiniteDuration()?"∞":String.format(Locale.ROOT,"%d:%02d",ticks/1200,(ticks/20)%60);
+   lines.add(name+"  "+time);
+  }
+  if(effects.size()>shown)lines.add("+"+(effects.size()-shown)+" more");
+  if(lines.isEmpty())lines.add("No active effects");
+
+  int screenW=c.getWindow().getGuiScaledWidth(),screenH=c.getWindow().getGuiScaledHeight();
+  int p=Math.floorMod(position,4),lineHeight=13,pad=7;
+  int maxLineWidth=c.font.width("ACTIVE EFFECTS");
+  for(String line:lines)maxLineWidth=Math.max(maxLineWidth,c.font.width(line));
+  int width=Math.min(Math.max(100,maxLineWidth+pad*2),Math.max(100,screenW-8));
+  int height=20+lines.size()*lineHeight;
+  int x=(p==1||p==3)?screenW-width-7:7;
+  int y=(p>=2)?screenH-height-7-rows[p]*20:7+rows[p]*20;
+  Double customX=ClientCore.CONFIG.hudX.get("effects"),customY=ClientCore.CONFIG.hudY.get("effects");
+  if(customX!=null&&customY!=null){x=(int)(customX*screenW);y=(int)(customY*screenH);}
+  x=Math.max(4,Math.min(Math.max(4,screenW-width-4),x));
+  y=Math.max(4,Math.min(Math.max(4,screenH-height-4),y));
+  g.fill(x,y,x+width,y+height,0xB80A1020);
+  g.fill(x,y,x+2,y+height,0xFF9BFF45);
+  g.text(c.font,"ACTIVE EFFECTS",x+pad,y+5,0xFF9BFF45,true);
+  for(int i=0;i<lines.size();i++){
+   String line=fit(c,lines.get(i),width-pad*2-4);
+   g.text(c.font,line,x+pad,y+20+i*lineHeight,0xFFE8EDF5,false);
+  }
+  rows[p]+=Math.max(1,(height+19)/20);
+ }
+ private static String fit(Minecraft c,String value,int maxWidth){
+  String result=value;
+  while(!result.isEmpty()&&c.font.width(result)>maxWidth)result=result.substring(0,result.length()-1);
+  if(!result.equals(value)&&result.length()>1)result=result.substring(0,result.length()-1)+"…";
+  return result;
  }
  private static void key(GuiGraphicsExtractor g,Minecraft c,int x,int y,int w,int h,String label,boolean down){
   g.fill(x,y,x+w,y+h,0xFF05090F);g.fill(x+1,y+1,x+w-1,y+h-1,down?0xFF9BFF45:0xFF263342);
