@@ -95,7 +95,10 @@ public final class HudEditorScreen extends Screen {
 
     @Override public boolean mouseDragged(MouseButtonEvent event,double dragX,double dragY) {
         if(selected!=null) {
-            move(selected,event.x()-dragOffsetX,event.y()-dragOffsetY);
+            int index=0;
+            for(String id:labels.keySet()) { if(id.equals(selected)) break; index++; }
+            int[] current=position(selected,index);
+            move(selected,current[0]+(int)Math.round(dragX),current[1]+(int)Math.round(dragY));
             return true;
         }
         return super.mouseDragged(event,dragX,dragY);
@@ -117,7 +120,8 @@ public final class HudEditorScreen extends Screen {
         g.fill(12,12,width-12,height-12,0xF20D1724);
         g.fill(12,12,width-12,15,0xFF9BFF45);
         smallText(g,"CORE CLIENT  /  HUD EDITOR",28,29,0xFF9BFF45,true);
-        smallText(g,"Drag modules to position them. Changes are saved when you release the mouse.",28,47,0xFF9EADBD,false);
+        smallText(g,"SELECT + DRAG  /  DROP TO SAVE  /  ESC TO RETURN",28,47,0xFF9EADBD,false);
+        g.fill(28,64,width-28,65,0xFF263747);
         int i=0;
         for(var entry:labels.entrySet()) {
             int[] p=position(entry.getKey(),i++);
