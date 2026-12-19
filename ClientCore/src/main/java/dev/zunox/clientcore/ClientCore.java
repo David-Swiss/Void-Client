@@ -111,7 +111,7 @@ public final class ClientCore implements ClientModInitializer {
   public boolean showCps=false,showKeystrokes=false,customCrosshair=false,zoomEnabled=false,fullbright=false;
   public boolean showDirection=true,showClock=false,showMemory=false,showSessionTime=false;
   public boolean showPing=true,showDurability=false,showEffects=false;
-  public boolean showSpeed=false,showSprint=false,showSneak=false,showDimension=false,showLight=false;
+  public boolean showSpeed=false,showSprint=false,showSneak=false,showDimension=false,showLight=false,showFpsGraph=false;
   public int fpsPos=0,coordsPos=0,biomePos=0,armorPos=0,cpsPos=1,keysPos=1,directionPos=0,clockPos=0,memoryPos=1,sessionPos=1;
   public int pingPos=0,durabilityPos=3,effectsPos=3,speedPos=1,sprintPos=1,sneakPos=1,dimensionPos=1,lightPos=1;
   public int fullbrightKey=InputConstants.KEY_B,crosshairKey=InputConstants.KEY_H;
