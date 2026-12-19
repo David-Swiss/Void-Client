@@ -350,12 +350,13 @@ public final class ControlScreen extends Screen {
         g.fill(left,top+4,left+panelW,top+46,0xFF101B29);
         g.fill(left+1,top+46,left+panelW-1,top+47,0xFF263747);
         g.fill(left+16,top+12,left+39,top+35,0xFF263D32);
+        g.fill(left+16,top+12,left+39,top+14,0xFF9BFF45);
         smallText(g,"C",left+23,top+18,0xFF9BFF45,true);
         smallText(g,"CORE CLIENT",left+49,top+12,0xFFF0F5FA,true);
         smallText(g,"CLIENT CONTROL CENTER  /  FABRIC 26.3",left+49,top+27,0xFF8295A8,false);
-        g.fill(left+panelW-142,top+13,left+panelW-48,top+34,0xFF172B25);
-        g.fill(left+panelW-136,top+20,left+panelW-130,top+26,0xFF9BFF45);
-        smallText(g,"AUTO UPDATE",left+panelW-124,top+19,0xFFB9E9B5,true);
+        g.fill(left+panelW-158,top+13,left+panelW-48,top+34,0xFF172B25);
+        g.fill(left+panelW-151,top+20,left+panelW-145,top+26,0xFF9BFF45);
+        smallText(g,"CORE ONLINE",left+panelW-139,top+19,0xFFB9E9B5,true);
         g.fill(left+panelW-35,top+9,left+panelW-10,top+33,0xFF243344);
         smallText(g,"X",left+panelW-27,top+17,0xFFE7EDF4,true);
 
@@ -391,8 +392,9 @@ public final class ControlScreen extends Screen {
             if(y+ROW_H<=contentTop()||y>=contentBottom()) continue;
             int clippedTop=Math.max(y,contentTop()),clippedBottom=Math.min(y+ROW_H,contentBottom());
             boolean hover=mx>=x&&mx<=x+cw&&my>=y&&my<=y+ROW_H&&my>=contentTop()&&my<=contentBottom();
-            g.fill(x,clippedTop,x+cw,clippedBottom,hover?0xFF203B43:0xFF101C29);
-            g.fill(x+1,clippedTop+1,x+cw-1,Math.min(clippedBottom,y+ROW_H-1),hover?0xFF1A303A:0xFF142332);
+            g.fill(x,clippedTop,x+cw,clippedBottom,hover?0xFF263C45:0xFF263747);
+            g.fill(x+1,clippedTop+1,x+cw-1,Math.min(clippedBottom,y+ROW_H-1),hover?0xFF172A35:0xFF0E1925);
+            g.fill(x+12,clippedTop+ROW_H-12,x+cw-12,clippedTop+ROW_H-11,0xFF263747);
             g.fill(x,clippedTop,x+cw,Math.max(clippedTop,Math.min(clippedBottom,y+1)),0xFF2A3B4B);
             g.fill(x,clippedTop,x+3,clippedBottom,0xFF9BFF45);
             g.fill(x+12,clippedTop+10,x+15,clippedTop+13,0xFF9BFF45);
