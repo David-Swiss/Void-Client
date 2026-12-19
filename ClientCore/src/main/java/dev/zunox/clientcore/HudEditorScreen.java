@@ -22,6 +22,8 @@ public final class HudEditorScreen extends Screen {
         labels.put("cps","CPS");
         labels.put("direction","Direction");
         labels.put("clock","World Clock");
+        labels.put("memory","Memory Usage");
+        labels.put("session","Session Timer");
         labels.put("keys","Keystrokes");
     }
 
@@ -34,12 +36,19 @@ public final class HudEditorScreen extends Screen {
     }
     private double defaultX(int i) { return (i%2==1)?0.78:0.02; }
     private double defaultY(int i) { return (i%2==0)?0.04:0.82; }
+    private int moduleWidth(String id,String label) {
+        return id.equals("keys")?146:font.width(label)+20;
+    }
+
     private void move(String id,double x,double y) {
         int sw=Minecraft.getInstance().getWindow().getGuiScaledWidth();
         int sh=Minecraft.getInstance().getWindow().getGuiScaledHeight();
-        ClientCore.CONFIG.hudX.put(id,Math.max(0,Math.min(0.92,x/sw)));
-        ClientCore.CONFIG.hudY.put(id,Math.max(0,Math.min(0.94,y/sh)));
-        ClientCore.CONFIG.save();
+        int maxX=Math.max(4,sw-moduleWidth(id,labels.get(id))-4);
+        int maxY=Math.max(4,sh-22-4);
+        double safeX=Math.max(4,Math.min(maxX,x));
+        double safeY=Math.max(4,Math.min(maxY,y));
+        ClientCore.CONFIG.hudX.put(id,safeX/sw);
+        ClientCore.CONFIG.hudY.put(id,safeY/sh);
     }
 
     @Override public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
@@ -47,7 +56,7 @@ public final class HudEditorScreen extends Screen {
         int i=0;
         for(var entry:labels.entrySet()) {
             int[] p=position(entry.getKey(),i++);
-            int w=entry.getKey().equals("keys")?146:entry.getValue().length()*7+20;
+            int w=moduleWidth(entry.getKey(),entry.getValue());
             if(event.x()>=p[0]&&event.x()<=p[0]+w&&event.y()>=p[1]&&event.y()<=p[1]+22) {
                 selected=entry.getKey();
                 dragOffsetX=(int)event.x()-p[0];
@@ -67,7 +76,11 @@ public final class HudEditorScreen extends Screen {
     }
 
     @Override public boolean mouseReleased(MouseButtonEvent event) {
-        if(event.button()==0) { selected=null; return true; }
+        if(event.button()==0) {
+            if(selected!=null) ClientCore.CONFIG.save();
+            selected=null;
+            return true;
+        }
         return super.mouseReleased(event);
     }
 
@@ -78,11 +91,11 @@ public final class HudEditorScreen extends Screen {
         g.fill(12,12,width-12,height-12,0xF20D1724);
         g.fill(12,12,width-12,15,0xFF9BFF45);
         g.text(font,"CORE CLIENT  /  HUD EDITOR",28,29,0xFF9BFF45,true);
-        g.text(font,"Drag every HUD module, including Keystrokes. Positions save automatically.",28,47,0xFF9EADBD,false);
+        g.text(font,"Drag modules to position them. Changes are saved when you release the mouse.",28,47,0xFF9EADBD,false);
         int i=0;
         for(var entry:labels.entrySet()) {
             int[] p=position(entry.getKey(),i++);
-            int w=entry.getValue().length()*7+20;
+            int w=moduleWidth(entry.getKey(),entry.getValue());
             boolean active=entry.getKey().equals(selected);
             g.fill(p[0],p[1],p[0]+w,p[1]+22,active?0xFF315B37:0xD90A1020);
             g.fill(p[0],p[1],p[0]+3,p[1]+22,0xFF9BFF45);
