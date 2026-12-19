@@ -7,28 +7,92 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 
 public final class ControlScreen extends Screen {
- public ControlScreen(){super(Component.literal("ClientCore"));}
- @Override protected void init(){
-  int x=width/2-145,y=height/2-65;
-  addRenderableWidget(toggle("HUD",()->ClientCore.CONFIG.hudEnabled,v->ClientCore.CONFIG.hudEnabled=v,x,y));
-  addRenderableWidget(toggle("FPS",()->ClientCore.CONFIG.showFps,v->ClientCore.CONFIG.showFps=v,x,y+27));
-  addRenderableWidget(toggle("Coordinates",()->ClientCore.CONFIG.showCoords,v->ClientCore.CONFIG.showCoords=v,x,y+54));
-  addRenderableWidget(toggle("Biome",()->ClientCore.CONFIG.showBiome,v->ClientCore.CONFIG.showBiome=v,x+155,y));
-  addRenderableWidget(toggle("Armor",()->ClientCore.CONFIG.showArmor,v->ClientCore.CONFIG.showArmor=v,x+155,y+27));
-  addRenderableWidget(Button.builder(Component.literal("Waypoints ("+ClientCore.CONFIG.waypoints.size()+")"),b->Minecraft.getInstance().gui.setScreen(new WaypointScreen())).bounds(x+155,y+54,135,20).build());
-  addRenderableWidget(Button.builder(Component.literal("Inventory overview"),b->Minecraft.getInstance().gui.setScreen(new InventoryScreen())).bounds(x,y+81,290,20).build());
-  addRenderableWidget(Button.builder(Component.literal("Close"),b->onClose()).bounds(x,y+108,290,20).build());
- }
- private Button toggle(String name,java.util.function.Supplier<Boolean> get,java.util.function.Consumer<Boolean> set,int x,int y){
-  return Button.builder(label(name,get.get()),b->{set.accept(!get.get());ClientCore.CONFIG.save();b.setMessage(label(name,get.get()));}).bounds(x,y,135,20).build();
- }
- private Component label(String n,boolean v){return Component.literal(n+": "+(v?"ON":"OFF"));}
- @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float delta){
-  int x=width/2-158,y=height/2-108;
-  g.fill(x,y,x+316,y+225,0xF20B1425);g.fill(x+1,y+1,x+315,y+3,0xFF8CFFB2);
-  g.text(font,"CLIENTCORE",x+14,y+12,0xFF8CFFB2,true);
-  g.text(font,"CONTROL CENTER  /  LOCAL SETTINGS",x+14,y+28,0xFFB7C2D5,true);
-  super.extractRenderState(g,mx,my,delta);
- }
- @Override public boolean isPauseScreen(){return false;}
+    private enum Page { HUD, VISUAL, SETTINGS }
+    private Page page = Page.HUD;
+    private int left, top, panelW, panelH;
+
+    public ControlScreen() { super(Component.literal("Core Client")); }
+
+    @Override
+    protected void init() {
+        panelW = Math.min(760, width - 32);
+        panelH = Math.min(460, height - 32);
+        left = (width - panelW) / 2;
+        top = (height - panelH) / 2;
+        int sideW = 166;
+        addRenderableWidget(nav("HUD", Page.HUD, left + 16, top + 92, sideW - 32));
+        addRenderableWidget(nav("VISUAL", Page.VISUAL, left + 16, top + 138, sideW - 32));
+        addRenderableWidget(nav("SETTINGS", Page.SETTINGS, left + 16, top + 184, sideW - 32));
+        addRenderableWidget(Button.builder(Component.literal("CLOSE  ×"), b -> onClose())
+            .bounds(left + 18, top + panelH - 48, sideW - 36, 28).build());
+
+        int contentX = left + sideW + 24;
+        int contentW = panelW - sideW - 48;
+        int cardW = (contentW - 14) / 2;
+        if (page == Page.HUD) {
+            addToggle("FPS Counter", "Live frames per second", () -> ClientCore.CONFIG.showFps, v -> ClientCore.CONFIG.showFps = v, contentX, top + 112, cardW);
+            addToggle("CPS Counter", "Mouse clicks per second", () -> ClientCore.CONFIG.showCps, v -> ClientCore.CONFIG.showCps = v, contentX + cardW + 14, top + 112, cardW);
+            addToggle("Keystrokes", "Keyboard input display", () -> ClientCore.CONFIG.showKeystrokes, v -> ClientCore.CONFIG.showKeystrokes = v, contentX, top + 190, cardW);
+            addToggle("Coordinates", "Position and direction", () -> ClientCore.CONFIG.showCoords, v -> ClientCore.CONFIG.showCoords = v, contentX + cardW + 14, top + 190, cardW);
+            addToggle("Armor HUD", "Equipment status overlay", () -> ClientCore.CONFIG.showArmor, v -> ClientCore.CONFIG.showArmor = v, contentX, top + 268, cardW);
+            addToggle("HUD Master", "Show or hide the HUD", () -> ClientCore.CONFIG.hudEnabled, v -> ClientCore.CONFIG.hudEnabled = v, contentX + cardW + 14, top + 268, cardW);
+        } else if (page == Page.VISUAL) {
+            addToggle("Custom Crosshair", "Personalize your crosshair", () -> ClientCore.CONFIG.customCrosshair, v -> ClientCore.CONFIG.customCrosshair = v, contentX, top + 112, cardW);
+            addToggle("Zoom", "Client-side zoom toggle", () -> ClientCore.CONFIG.zoomEnabled, v -> ClientCore.CONFIG.zoomEnabled = v, contentX + cardW + 14, top + 112, cardW);
+            addToggle("Fullbright", "Increase world brightness", () -> ClientCore.CONFIG.fullbright, v -> ClientCore.CONFIG.fullbright = v, contentX, top + 190, cardW);
+        } else {
+            addRenderableWidget(Button.builder(Component.literal("RESET HUD MODULES"), b -> {
+                ClientCore.CONFIG.hudEnabled = true;
+                ClientCore.CONFIG.showFps = true;
+                ClientCore.CONFIG.showCoords = true;
+                ClientCore.CONFIG.showArmor = true;
+                ClientCore.CONFIG.showCps = false;
+                ClientCore.CONFIG.showKeystrokes = false;
+                ClientCore.CONFIG.save();
+                rebuild();
+            }).bounds(contentX, top + 112, contentW, 30).build());
+        }
+    }
+
+    private Button nav(String title, Page target, int x, int y, int w) {
+        return Button.builder(Component.literal((page == target ? "◆  " : "    ") + title), b -> {
+            page = target;
+            rebuild();
+        }).bounds(x, y, w, 32).build();
+    }
+
+    private void addToggle(String title, String subtitle, java.util.function.Supplier<Boolean> get,
+                           java.util.function.Consumer<Boolean> set, int x, int y, int w) {
+        addRenderableWidget(Button.builder(Component.literal(title + "     " + (get.get() ? "ON  ●" : "OFF  ○")), b -> {
+            set.accept(!get.get());
+            ClientCore.CONFIG.save();
+            rebuild();
+        }).bounds(x, y, w, 54).build());
+    }
+
+    private void rebuild() {
+        clearWidgets();
+        init();
+    }
+
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
+        g.fill(0, 0, width, height, 0x9903080D);
+        g.fill(left, top, left + panelW, top + panelH, 0xF20C1420);
+        g.fill(left, top, left + 3, top + panelH, 0xFF9BFF45);
+        g.fill(left + 1, top + 1, left + 166, top + panelH - 1, 0xF9101927);
+        g.fill(left + 166, top + 1, left + 167, top + panelH - 1, 0xFF263342);
+        g.text(font, "CORE CLIENT", left + 20, top + 24, 0xFF9BFF45, true);
+        g.text(font, "CLIENT CONTROL CENTER", left + 20, top + 43, 0xFF8191A4, false);
+        g.text(font, page == Page.HUD ? "HUD MODULES" : page == Page.VISUAL ? "VISUAL MODULES" : "SETTINGS",
+            left + 190, top + 34, 0xFFF1F5F9, true);
+        g.text(font, page == Page.HUD ? "Monitor your game in real time" :
+            page == Page.VISUAL ? "Tune your visual experience" : "Manage your client setup",
+            left + 190, top + 53, 0xFF8796A8, false);
+        g.fill(left + 190, top + 78, left + panelW - 24, top + 79, 0xFF263342);
+        g.text(font, "CORE CLIENT  /  FABRIC", left + 20, top + panelH - 25, 0xFF667789, false);
+        super.extractRenderState(g, mx, my, delta);
+    }
+
+    @Override public boolean isPauseScreen() { return false; }
 }
