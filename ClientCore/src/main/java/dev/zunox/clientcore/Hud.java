@@ -39,7 +39,9 @@ public final class Hud {
   }
  }
  private static void textAt(GuiGraphicsExtractor g,Minecraft c,String id,String s,int pos,int[] rows,int color){
-  int p=Math.floorMod(pos,4),w=c.font.width(s)+10,h=18,sw=c.getWindow().getGuiScaledWidth(),sh=c.getWindow().getGuiScaledHeight();
+  int sw=c.getWindow().getGuiScaledWidth(),sh=c.getWindow().getGuiScaledHeight();
+  s=fit(c,s,Math.max(24,sw-22));
+  int p=Math.floorMod(pos,4),w=c.font.width(s)+10,h=18;
   int x=(p==1||p==3)?sw-w-7:7;
   int y=(p>=2)?sh-7-h-(rows[p]*20):7+(rows[p]*20);
   if(ClientCore.CONFIG.hudX.containsKey(id)&&ClientCore.CONFIG.hudY.containsKey(id)){x=(int)(ClientCore.CONFIG.hudX.get(id)*sw);y=(int)(ClientCore.CONFIG.hudY.get(id)*sh);}
@@ -84,7 +86,7 @@ public final class Hud {
  }
  private static void effectsAt(GuiGraphicsExtractor g,Minecraft c,int position,int[] rows){
   List<MobEffectInstance> effects=new ArrayList<>(c.player.getActiveEffects());
-  effects.sort(Comparator.comparingInt(MobEffectInstance::getDuration));
+  effects.sort(Comparator.comparing(MobEffectInstance::isInfiniteDuration).thenComparingInt(MobEffectInstance::getDuration));
   List<String> lines=new ArrayList<>();
   int shown=Math.min(5,effects.size());
   for(int i=0;i<shown;i++){
