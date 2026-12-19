@@ -36,6 +36,7 @@ public final class ClientCore implements ClientModInitializer {
 
  @Override public void onInitializeClient() {
   CONFIG=Config.load();
+  AutoUpdater.start();
   menu=register("key.clientcore.open_menu",CONFIG.menuKey);
   waypoint=register("key.clientcore.open_waypoints",CONFIG.waypointKey);
   hud=register("key.clientcore.toggle_hud",CONFIG.hudKey);
@@ -44,6 +45,7 @@ public final class ClientCore implements ClientModInitializer {
   crosshair=register("key.clientcore.crosshair",CONFIG.crosshairKey);
   inventory=register("key.clientcore.open_inventory",CONFIG.inventoryKey);
   ClientTickEvents.END_CLIENT_TICK.register(client->{
+   AutoUpdater.tick(client);
    while(menu.consumeClick()) if(client.gui.screen()==null) client.gui.setScreen(new ControlScreen());
    while(waypoint.consumeClick()) if(client.gui.screen()==null) client.gui.setScreen(new WaypointScreen());
    while(inventory.consumeClick()) if(client.gui.screen()==null) client.gui.setScreen(new InventoryScreen());
