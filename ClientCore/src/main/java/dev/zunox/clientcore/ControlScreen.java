@@ -32,19 +32,20 @@ public final class ControlScreen extends Screen {
 
     private boolean compactSidebar() { return panelW < 560; }
     private boolean compactHeight() { return panelH < 390; }
+    private boolean tinyHeight() { return panelH < 270; }
     private int sidebarWidth() {
         return compactSidebar() ? 54 : Math.max(124, Math.min(184, panelW / 5));
     }
-    private int sidebarNavTop() { return top + (compactHeight() ? 58 : 82); }
-    private int sidebarStep() { return compactHeight() ? 28 : 39; }
-    private int sidebarItemHeight() { return compactHeight() ? 24 : 33; }
-    private int rowHeight() { return compactHeight() ? 62 : 74; }
+    private int sidebarNavTop() { return top + (tinyHeight() ? 56 : compactHeight() ? 58 : 82); }
+    private int sidebarStep() { return tinyHeight() ? 20 : compactHeight() ? 28 : 39; }
+    private int sidebarItemHeight() { return tinyHeight() ? 18 : compactHeight() ? 24 : 33; }
+    private int rowHeight() { return tinyHeight() ? 52 : compactHeight() ? 62 : 74; }
     private int rowStride() { return rowHeight() + GAP; }
-    private int searchTop() { return top + (compactHeight() ? 82 : 98); }
-    private int contentTop() { return top + (compactHeight() ? 122 : 145); }
+    private int searchTop() { return top + (tinyHeight() ? 67 : compactHeight() ? 82 : 98); }
+    private int contentTop() { return top + (tinyHeight() ? 105 : compactHeight() ? 122 : 145); }
     private int contentLeft() { return left + sidebarWidth() + (compactSidebar() ? 10 : 18); }
     private int contentRight() { return left + panelW - (compactSidebar() ? 12 : 24); }
-    private int contentBottom() { return top + panelH - (compactHeight() ? 18 : 48); }
+    private int contentBottom() { return top + panelH - (tinyHeight() ? 8 : compactHeight() ? 18 : 48); }
     private int columns() { return contentRight() - contentLeft() >= 820 ? 2 : 1; }
     private int cellW() { return Math.max(1, (contentRight() - contentLeft() - (columns() - 1) * GAP) / columns()); }
     private int maxScroll() {
@@ -517,13 +518,13 @@ public final class ControlScreen extends Screen {
 
         // Main content heading and search.
         int cx = contentLeft(), cr = contentRight();
-        int titleY = top + (compactHeight() ? 52 : 65);
+        int titleY = top + (tinyHeight() ? 36 : compactHeight() ? 52 : 65);
         smallText(g, fitText(pageTitle(), Math.max(50, cr - cx - 6)), cx, titleY, 0xFFF1F5F9, true);
         if (!compactHeight()) smallText(g, fitText(pageSubtitle(), Math.max(50, cr - cx - 6)),
                 cx, top + 81, 0xFF8799AC, false);
         String countLabel = count() + (count() == 1 ? " ITEM" : " ITEMS");
         int countWidth = (int)Math.ceil(font.width(countLabel) * TEXT_SCALE);
-        smallText(g, countLabel, cr - countWidth, top + 68, 0xFF8497AA, false);
+        if (cr - cx > 280) smallText(g, countLabel, cr - countWidth, titleY, 0xFF8497AA, false);
 
         boolean searchHover = mx >= cx && mx <= cr && my >= searchTop() && my <= searchTop() + 28;
         g.fill(cx, searchTop(), cr, searchTop() + 28,
