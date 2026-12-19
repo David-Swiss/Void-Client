@@ -15,7 +15,7 @@ public final class Hud {
   if(rows>0){int x=9,y=9;g.fill(5,5,220,13+rows*12,0xB20A1020);
    if(cfg.showFps&&cfg.hudEnabled){line(g,c,"FPS  "+c.getFps(),x,y,0xFF9BFF45);y+=12;}
    if(cfg.showCoords&&cfg.hudEnabled){line(g,c,String.format(Locale.ROOT,"XYZ  %.1f %.1f %.1f",c.player.getX(),c.player.getY(),c.player.getZ()),x,y,0xFFE8EDF5);y+=12;}
-   if(cfg.showBiome&&cfg.hudEnabled){String b=c.level.getBiome(c.player.blockPosition()).unwrapKey().map(k->k.location().getPath()).orElse("unknown");line(g,c,"BIOME  "+b,x,y,0xFFE8EDF5);y+=12;}
+   if(cfg.showBiome&&cfg.hudEnabled){String b=c.level.getBiome(c.player.blockPosition()).unwrapKey().map(k->k.toString()).orElse("unknown");line(g,c,"BIOME  "+b,x,y,0xFFE8EDF5);y+=12;}
    if(cfg.showArmor&&cfg.hudEnabled){line(g,c,"ARMOR  "+c.player.getArmorValue(),x,y,0xFFE8EDF5);y+=12;}
    if(cfg.showCps&&cfg.hudEnabled){line(g,c,"CPS  L "+ClientCore.leftCps+"  R "+ClientCore.rightCps,x,y,0xFFE8EDF5);y+=12;}
    if(cfg.showKeystrokes&&cfg.hudEnabled){drawKeys(g,c, x,y);y+=12;}
