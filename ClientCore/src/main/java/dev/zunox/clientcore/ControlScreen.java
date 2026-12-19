@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 public final class ControlScreen extends Screen {
@@ -150,8 +151,10 @@ public final class ControlScreen extends Screen {
         ClientCore.CONFIG.save();
     }
 
-    @Override public boolean mouseClicked(double mx, double my, int button) {
-        if(button != 0) return super.mouseClicked(mx,my,button);
+    @Override public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        double mx=event.x(), my=event.y();
+        int button=event.button();
+        if(button != 0) return super.mouseClicked(event,doubleClick);
         if(mx>=left+panelW-34 && mx<=left+panelW-10 && my>=top+9 && my<=top+33) { onClose(); return true; }
         String[] tabs={"HUD","VISUAL","KEYS","LAYOUT","SETTINGS"};
         Page[] pages=Page.values();
@@ -171,7 +174,7 @@ public final class ControlScreen extends Screen {
             int index=row*cols+col;
             if(index>=0 && index<count()) { activate(index); return true; }
         }
-        return super.mouseClicked(mx,my,button);
+        return super.mouseClicked(event,doubleClick);
     }
 
     @Override public boolean mouseScrolled(double mx,double my,double horizontal,double vertical) {
