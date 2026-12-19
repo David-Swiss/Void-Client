@@ -1,0 +1,92 @@
+package dev.zunox.clientcore;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.network.chat.Component;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+public final class HudEditorScreen extends Screen {
+    private final Map<String,String> labels = new LinkedHashMap<>();
+    private String selected;
+    private int dragOffsetX, dragOffsetY;
+
+    public HudEditorScreen() {
+        super(Component.literal("Core Client HUD Editor"));
+        labels.put("fps","FPS");
+        labels.put("coords","Coordinates");
+        labels.put("biome","Biome");
+        labels.put("armor","Armor");
+        labels.put("cps","CPS");
+        labels.put("direction","Direction");
+        labels.put("clock","World Clock");
+    }
+
+    private int[] position(String id, int index) {
+        int sw=Minecraft.getInstance().getWindow().getGuiScaledWidth();
+        int sh=Minecraft.getInstance().getWindow().getGuiScaledHeight();
+        double x=ClientCore.CONFIG.hudX.getOrDefault(id, defaultX(index));
+        double y=ClientCore.CONFIG.hudY.getOrDefault(id, defaultY(index));
+        return new int[]{(int)(x*sw),(int)(y*sh)};
+    }
+    private double defaultX(int i) { return (i%2==1)?0.78:0.02; }
+    private double defaultY(int i) { return (i%2==0)?0.04:0.82; }
+    private void move(String id,double x,double y) {
+        int sw=Minecraft.getInstance().getWindow().getGuiScaledWidth();
+        int sh=Minecraft.getInstance().getWindow().getGuiScaledHeight();
+        ClientCore.CONFIG.hudX.put(id,Math.max(0,Math.min(0.92,x/sw)));
+        ClientCore.CONFIG.hudY.put(id,Math.max(0,Math.min(0.94,y/sh)));
+        ClientCore.CONFIG.save();
+    }
+
+    @Override public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if(event.button()!=0) return super.mouseClicked(event,doubleClick);
+        int i=0;
+        for(var entry:labels.entrySet()) {
+            int[] p=position(entry.getKey(),i++);
+            int w=entry.getValue().length()*7+20;
+            if(event.x()>=p[0]&&event.x()<=p[0]+w&&event.y()>=p[1]&&event.y()<=p[1]+22) {
+                selected=entry.getKey();
+                dragOffsetX=(int)event.x()-p[0];
+                dragOffsetY=(int)event.y()-p[1];
+                return true;
+            }
+        }
+        return super.mouseClicked(event,doubleClick);
+    }
+
+    @Override public boolean mouseDragged(MouseButtonEvent event,double dragX,double dragY) {
+        if(selected!=null) {
+            move(selected,event.x()-dragOffsetX,event.y()-dragOffsetY);
+            return true;
+        }
+        return super.mouseDragged(event,dragX,dragY);
+    }
+
+    @Override public boolean mouseReleased(MouseButtonEvent event) {
+        if(event.button()==0) { selected=null; return true; }
+        return super.mouseReleased(event);
+    }
+
+    @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float delta) {
+        g.fill(0,0,width,height,0xB9000000);
+        g.fill(12,12,width-12,height-12,0xF20D1724);
+        g.fill(12,12,width-12,15,0xFF9BFF45);
+        g.text(font,"CORE CLIENT  /  HUD EDITOR",28,29,0xFF9BFF45,true);
+        g.text(font,"Drag modules to place them. Positions save automatically.",28,47,0xFF9EADBD,false);
+        int i=0;
+        for(var entry:labels.entrySet()) {
+            int[] p=position(entry.getKey(),i++);
+            int w=entry.getValue().length()*7+20;
+            boolean active=entry.getKey().equals(selected);
+            g.fill(p[0],p[1],p[0]+w,p[1]+22,active?0xFF315B37:0xD90A1020);
+            g.fill(p[0],p[1],p[0]+3,p[1]+22,0xFF9BFF45);
+            g.text(font,entry.getValue(),p[0]+10,p[1]+7,0xFFF1F5F9,true);
+        }
+        g.text(font,"ESC  ·  BACK TO CLIENT",28,height-28,0xFF9BFF45,true);
+        super.extractRenderState(g,mx,my,delta);
+    }
+    @Override public boolean isPauseScreen() { return false; }
+}
