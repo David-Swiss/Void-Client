@@ -182,6 +182,8 @@ public final class ControlScreen extends Screen {
         } else if (page == Page.LAYOUT) {
             if(i==8) { minecraft.gui.setScreen(new HudEditorScreen()); return; }
             setPosition(i,(position(i)+1)%4);
+            String id=new String[]{"fps","coords","biome","armor","cps","keys","direction","clock"}[i];
+            ClientCore.CONFIG.hudX.remove(id); ClientCore.CONFIG.hudY.remove(id);
         } else if (page == Page.SETTINGS) {
             if(i==0) {
                 ClientCore.CONFIG.hudEnabled=true; ClientCore.CONFIG.showFps=true;
@@ -189,6 +191,7 @@ public final class ControlScreen extends Screen {
                 ClientCore.CONFIG.showBiome=true; ClientCore.CONFIG.showDirection=true;
                 ClientCore.CONFIG.showClock=false; ClientCore.CONFIG.showCps=false;
                 ClientCore.CONFIG.showKeystrokes=false;
+                ClientCore.CONFIG.hudX.clear(); ClientCore.CONFIG.hudY.clear();
             } else if(i==1) {
                 ClientCore.CONFIG.customCrosshair=false; ClientCore.CONFIG.zoomEnabled=false;
                 ClientCore.CONFIG.fullbright=false;
