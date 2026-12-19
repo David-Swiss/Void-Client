@@ -1,5 +1,10 @@
 {
- "key.clientcore.open_menu":"Open ClientCore",
- "key.clientcore.add_waypoint":"Save current waypoint",
- "key.clientcore.toggle_hud":"Toggle ClientCore HUD"
+ "key.category.clientcore.main":"Core Client",
+ "key.clientcore.open_menu":"Open Core Client",
+ "key.clientcore.open_waypoints":"Open waypoints",
+ "key.clientcore.toggle_hud":"Toggle HUD",
+ "key.clientcore.zoom":"Hold zoom",
+ "key.clientcore.fullbright":"Toggle fullbright",
+ "key.clientcore.crosshair":"Toggle crosshair",
+ "key.clientcore.open_inventory":"Open inventory overview"
 }
