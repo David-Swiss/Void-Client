@@ -8,7 +8,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 public final class ControlScreen extends Screen {
-    private enum Page { HUD, VISUAL, KEYBINDS, LAYOUT, SETTINGS }
+    private enum Page { HUD, VISUAL, PERFORMANCE, KEYBINDS, LAYOUT, SETTINGS }
     private Page page = Page.HUD;
     private String waitingForKey;
     private int left, top, panelW, panelH, scroll;
@@ -53,6 +53,7 @@ public final class ControlScreen extends Screen {
         return switch (page) {
             case HUD -> 19;
             case VISUAL -> 3;
+            case PERFORMANCE -> 5;
             case KEYBINDS -> 7;
             case LAYOUT -> 19;
             case SETTINGS -> 3;
@@ -75,6 +76,7 @@ public final class ControlScreen extends Screen {
         return switch (page) {
             case HUD -> new String[]{"FPS Counter","CPS Counter","Keystrokes","Coordinates","Armor HUD","Biome","Direction","World Clock","Memory Usage","Session Timer","HUD Master","Ping Display","Durability HUD","Active Effects","Speed HUD","Sprint Status","Sneak Status","Dimension","Light Level"}[i];
             case VISUAL -> new String[]{"Custom Crosshair","Zoom","Fullbright"}[i];
+            case PERFORMANCE -> new String[]{"Render Distance","Simulation Distance","Entity Distance","Particles","Performance Preset"}[i];
             case KEYBINDS -> new String[]{"Open Menu","Open Waypoints","Toggle HUD","Hold Zoom","Toggle Fullbright","Toggle Crosshair","Open Inventory"}[i];
             case LAYOUT -> new String[]{"FPS Position","Coordinates Position","Biome Position","Armor Position","CPS Position","Keystrokes Position","Direction Position","Clock Position","Memory Position","Session Timer Position","Ping Position","Durability Position","Effects Position","Speed Position","Sprint Position","Sneak Position","Dimension Position","Light Position","Open HUD Editor"}[i];
             case SETTINGS -> new String[]{"Reset HUD Modules","Reset Visual Modules","Reset All Keybinds"}[i];
@@ -131,6 +133,13 @@ public final class ControlScreen extends Screen {
                 "Toggle the client zoom feature.",
                 "Increase the game's brightness locally."
             }[i];
+            case PERFORMANCE -> new String[]{
+                "Lower view distance to reduce chunk rendering work.",
+                "Lower simulation range to reduce ticking work.",
+                "Reduce how far entities are rendered.",
+                "Cycle particle density to reduce visual effects.",
+                "Apply Low, Balanced or Quality settings to Minecraft."
+            }[i];
             case KEYBINDS -> new String[]{
                 "Choose the keyboard key that opens this menu.",
                 "Choose the key for your saved waypoints.",
@@ -151,6 +160,7 @@ public final class ControlScreen extends Screen {
 
     private String itemValue(int i) {
         if (page == Page.HUD || page == Page.VISUAL) return itemEnabled(i) ? "ON" : "OFF";
+        if (page == Page.PERFORMANCE) return switch(i) { case 0 -> PerformanceManager.renderDistance()+" chunks"; case 1 -> PerformanceManager.simulationDistance()+" chunks"; case 2 -> String.format(java.util.Locale.ROOT,"%.0f%%",PerformanceManager.entityDistance()*100); case 3 -> PerformanceManager.particles(); default -> "APPLY PRESET"; };
         if (page == Page.KEYBINDS) {
             net.minecraft.client.KeyMapping m = mapping(i);
             return waitingForKey != null && waitingForKey.equals(bindingId(i))
@@ -226,6 +236,12 @@ public final class ControlScreen extends Screen {
             if(i==0) ClientCore.CONFIG.customCrosshair=!ClientCore.CONFIG.customCrosshair;
             else if(i==1) ClientCore.CONFIG.zoomEnabled=!ClientCore.CONFIG.zoomEnabled;
             else ClientCore.CONFIG.fullbright=!ClientCore.CONFIG.fullbright;
+        } else if (page == Page.PERFORMANCE) {
+            if(i==0) PerformanceManager.cycleRenderDistance();
+            else if(i==1) PerformanceManager.cycleSimulationDistance();
+            else if(i==2) PerformanceManager.cycleEntityDistance();
+            else if(i==3) PerformanceManager.cycleParticles();
+            else PerformanceManager.applyPreset((System.currentTimeMillis()/5000L%3L)>1?0:(System.currentTimeMillis()/5000L%3L)==1?1:2);
         } else if (page == Page.KEYBINDS) {
             waitingForKey = bindingId(i);
         } else if (page == Page.LAYOUT) {
@@ -274,7 +290,7 @@ public final class ControlScreen extends Screen {
         if(mx>=left+panelW-34 && mx<=left+panelW-10 && my>=top+9 && my<=top+33) { onClose(); return true; }
         Page[] pages=Page.values();
         for(int i=0;i<pages.length;i++) {
-            int x=left+10, y=top+58+i*39, w=Math.max(100,contentLeft()-left-20), h=32;
+            int x=left+10, y=top+54+i*35, w=Math.max(100,contentLeft()-left-20), h=30;
             if(mx>=x && mx<=x+w && my>=y && my<=y+h) {
                 if(page!=pages[i]) { page=pages[i]; scroll=0; waitingForKey=null; }
                 return true;
@@ -342,10 +358,10 @@ public final class ControlScreen extends Screen {
 
         g.fill(left+1,top+48,left+contentLeft()-8,top+panelH-1,0xFF0A121D);
         g.fill(contentLeft()-9,top+48,contentLeft()-8,top+panelH-1,0xFF263747);
-        String[] labels={"HUD","VISUALS","KEYBINDS","LAYOUT","SETTINGS"};
-        String[] icons={"▦","◈","⌨","↗","⚙"};
-        for(int i=0;i<5;i++) {
-            int x=left+10, y=top+58+i*39, w=Math.min(138,contentLeft()-left-20), h=32;
+        String[] labels={"HUD","VISUALS","PERFORMANCE","KEYBINDS","LAYOUT","SETTINGS"};
+        String[] icons={"▦","◈","⚡","⌨","↗","⚙"};
+        for(int i=0;i<6;i++) {
+            int x=left+10, y=top+54+i*35, w=Math.min(138,contentLeft()-left-20), h=30;
             boolean active=page.ordinal()==i, hover=mx>=x&&mx<=x+w&&my>=y&&my<=y+h;
             g.fill(x,y,x+w,y+h,active?0xFF263D32:hover?0xFF203044:0x00000000);
             if(active) g.fill(x,y+5,x+3,y+h-5,0xFF9BFF45);
@@ -355,7 +371,7 @@ public final class ControlScreen extends Screen {
         g.fill(left+12,top+panelH-55,contentLeft()-20,top+panelH-54,0xFF263747);
         smallText(g,"CORE CLIENT",left+17,top+panelH-39,0xFF9BFF45,true);
         smallText(g,"FABRIC  /  26.3",left+17,top+panelH-26,0xFF718398,false);
-        String heading=page==Page.HUD?"HUD MODULES":page==Page.VISUAL?"VISUAL CUSTOMIZATION":page==Page.KEYBINDS?"KEYBIND CONFIGURATION":page==Page.LAYOUT?"HUD POSITIONING":"CLIENT SETTINGS";
+        String heading=page==Page.HUD?"HUD MODULES":page==Page.VISUAL?"VISUAL CUSTOMIZATION":page==Page.PERFORMANCE?"GAME PERFORMANCE":page==Page.KEYBINDS?"KEYBIND CONFIGURATION":page==Page.LAYOUT?"HUD POSITIONING":"CLIENT SETTINGS";
         smallText(g,heading,contentLeft(),top+56,0xFFF1F5F9,true);
         g.fill(contentLeft(),top+82,contentRight(),top+112,searchFocused?0xFF20372D:0xFF142333);
         g.fill(contentLeft(),top+82,contentLeft()+3,top+112,searchFocused?0xFF9BFF45:0xFF526579);
