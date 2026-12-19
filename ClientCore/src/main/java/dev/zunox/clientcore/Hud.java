@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Locale;
 
 public final class Hud {
- private static final float TEXT_SCALE=0.85f;
+ private static final float TEXT_SCALE=0.76f;
  private Hud(){}
  private static void smallText(GuiGraphicsExtractor g,net.minecraft.client.gui.Font font,String value,int x,int y,int color,boolean shadow){
   g.pose().pushMatrix();
@@ -59,31 +59,34 @@ public final class Hud {
  private static void textAt(GuiGraphicsExtractor g,Minecraft c,String id,String s,int pos,int[] rows,int color){
   int sw=c.getWindow().getGuiScaledWidth(),sh=c.getWindow().getGuiScaledHeight();
   s=fit(c,s,Math.max(24,sw-22));
-  int p=Math.floorMod(pos,4),w=(int)Math.ceil(c.font.width(s)*TEXT_SCALE)+8,h=14;
+  int p=Math.floorMod(pos,4),w=(int)Math.ceil(c.font.width(s)*TEXT_SCALE)+7,h=12;
   int x=(p==1||p==3)?sw-w-7:7;
-  int y=(p>=2)?sh-7-h-(rows[p]*16):7+(rows[p]*16);
+  int y=(p>=2)?sh-7-h-(rows[p]*14):7+(rows[p]*14);
   if(ClientCore.CONFIG.hudX.containsKey(id)&&ClientCore.CONFIG.hudY.containsKey(id)){x=(int)(ClientCore.CONFIG.hudX.get(id)*sw);y=(int)(ClientCore.CONFIG.hudY.get(id)*sh);}
   x=Math.max(4,Math.min(Math.max(4,sw-w-4),x));y=Math.max(4,Math.min(Math.max(4,sh-h-4),y));
-  g.fill(x,y,x+w,y+h,0xB80A1020);
+  g.fill(x,y,x+w,y+h,0xC90A1020);
   g.fill(x,y,x+2,y+h,0xFF9BFF45);
-  smallText(g,c.font,s,x+5,y+3,color,true);
+  smallText(g,c.font,s,x+5,y+2,color,true);
   rows[p]++;
  }
  private static void keysAt(GuiGraphicsExtractor g,Minecraft c,int pos,int[] rows){
   int p=Math.floorMod(pos,4),sw=c.getWindow().getGuiScaledWidth(),sh=c.getWindow().getGuiScaledHeight();
-  int w=112,h=46,x=(p==1||p==3)?sw-w-7:7,y=(p>=2)?sh-h-7-rows[p]*54:7+rows[p]*54;
+  int w=96,h=38;
+  int x=(p==1)?(sw-w)/2:(p==3?sw-w-7:7);
+  int y=(p>=2)?sh-h-7-rows[p]*44:7+rows[p]*44;
   if(ClientCore.CONFIG.hudX.containsKey("keys")&&ClientCore.CONFIG.hudY.containsKey("keys")){x=(int)(ClientCore.CONFIG.hudX.get("keys")*sw);y=(int)(ClientCore.CONFIG.hudY.get("keys")*sh);}
   x=Math.max(4,Math.min(Math.max(4,sw-w-4),x));y=Math.max(4,Math.min(Math.max(4,sh-h-4),y));
   g.fill(x,y,x+w,y+h,0xB80A1020);
+  g.fill(x,y,x+w,y+2,0xFF9BFF45);
   var o=c.options;
-  key(g,c,x+16,y+4,18,14,keyLabel(o.keyUp),o.keyUp.isDown());
-  key(g,c,x,y+20,18,14,keyLabel(o.keyLeft),o.keyLeft.isDown());
-  key(g,c,x+16,y+20,18,14,keyLabel(o.keyDown),o.keyDown.isDown());
-  key(g,c,x+32,y+20,18,14,keyLabel(o.keyRight),o.keyRight.isDown());
-  key(g,c,x,y+36,52,9,"SPACE",o.keyJump.isDown());
-  key(g,c,x+57,y+4,24,14,"LMB",c.mouseHandler.isLeftPressed());
-  key(g,c,x+84,y+4,24,14,"RMB",c.mouseHandler.isRightPressed());
-  smallText(g,c.font,ClientCore.leftCps+" | "+ClientCore.rightCps+" CPS",x+57,y+22,0xFFB8C4D2,false);
+  key(g,c,x+15,y+4,14,11,keyLabel(o.keyUp),o.keyUp.isDown());
+  key(g,c,x,y+16,14,11,keyLabel(o.keyLeft),o.keyLeft.isDown());
+  key(g,c,x+15,y+16,14,11,keyLabel(o.keyDown),o.keyDown.isDown());
+  key(g,c,x+30,y+16,14,11,keyLabel(o.keyRight),o.keyRight.isDown());
+  key(g,c,x,y+29,44,7,"SPACE",o.keyJump.isDown());
+  key(g,c,x+49,y+4,20,11,"LMB",c.mouseHandler.isLeftPressed());
+  key(g,c,x+72,y+4,20,11,"RMB",c.mouseHandler.isRightPressed());
+  smallText(g,c.font,ClientCore.leftCps+" | "+ClientCore.rightCps+" CPS",x+49,y+20,0xFFB8C4D2,false);
   rows[p]++;
  }
  private static String durabilitySummary(Minecraft c){
