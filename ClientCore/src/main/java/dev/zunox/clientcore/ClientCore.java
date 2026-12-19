@@ -101,7 +101,7 @@ public final class ClientCore implements ClientModInitializer {
  public static final class Config {
   public boolean hudEnabled=true,showFps=true,showCoords=true,showBiome=true,showArmor=true;
   public boolean showCps=false,showKeystrokes=false,customCrosshair=false,zoomEnabled=false,fullbright=false;
-  public boolean showDirection=true,showClock=false;
+  public boolean showDirection=true,showClock=false;\n  public int fpsPos=0,coordsPos=0,biomePos=0,armorPos=0,cpsPos=1,keysPos=1,directionPos=0,clockPos=0;
   public int fullbrightKey=InputConstants.KEY_B,crosshairKey=InputConstants.KEY_H;
   public int menuKey=InputConstants.KEY_RSHIFT,waypointKey=InputConstants.KEY_F9,hudKey=InputConstants.KEY_F8,zoomKey=InputConstants.KEY_C,inventoryKey=InputConstants.KEY_I;
   public List<Point> waypoints=new ArrayList<>();
