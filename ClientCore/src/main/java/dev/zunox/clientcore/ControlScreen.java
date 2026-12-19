@@ -33,27 +33,27 @@ public final class ControlScreen extends Screen {
         int contentW = panelW - sideW - 48;
         int cardW = (contentW - 14) / 2;
         if (page == Page.HUD) {
-            addToggle("FPS Counter", "Live frames per second", () -> ClientCore.CONFIG.showFps, v -> ClientCore.CONFIG.showFps = v, contentX, top + 112, cardW);
-            addToggle("CPS Counter", "Mouse clicks per second", () -> ClientCore.CONFIG.showCps, v -> ClientCore.CONFIG.showCps = v, contentX + cardW + 14, top + 112, cardW);
-            addToggle("Keystrokes", "Keyboard input display", () -> ClientCore.CONFIG.showKeystrokes, v -> ClientCore.CONFIG.showKeystrokes = v, contentX, top + 190, cardW);
+            addToggle("FPS Counter", "Live frames per second", () -> ClientCore.CONFIG.showFps, v -> ClientCore.CONFIG.showFps = v, contentX, top + 105, cardW);
+            addToggle("CPS Counter", "Mouse clicks per second", () -> ClientCore.CONFIG.showCps, v -> ClientCore.CONFIG.showCps = v, contentX + cardW + 14, top + 105, cardW);
+            addToggle("Keystrokes", "Keyboard input display", () -> ClientCore.CONFIG.showKeystrokes, v -> ClientCore.CONFIG.showKeystrokes = v, contentX, top + 175, cardW);
             addToggle("Coordinates", "Position and direction", () -> ClientCore.CONFIG.showCoords, v -> ClientCore.CONFIG.showCoords = v, contentX + cardW + 14, top + 190, cardW);
-            addToggle("Armor HUD", "Equipment status overlay", () -> ClientCore.CONFIG.showArmor, v -> ClientCore.CONFIG.showArmor = v, contentX, top + 268, cardW);
+            addToggle("Armor HUD", "Equipment status overlay", () -> ClientCore.CONFIG.showArmor, v -> ClientCore.CONFIG.showArmor = v, contentX, top + 245, cardW);
             addToggle("HUD Master", "Show or hide the HUD", () -> ClientCore.CONFIG.hudEnabled, v -> ClientCore.CONFIG.hudEnabled = v, contentX + cardW + 14, top + 268, cardW);
-            addToggle("Biome", "Current biome name", () -> ClientCore.CONFIG.showBiome, v -> ClientCore.CONFIG.showBiome = v, contentX, top + 346, cardW);
+            addToggle("Biome", "Current biome name", () -> ClientCore.CONFIG.showBiome, v -> ClientCore.CONFIG.showBiome = v, contentX, top + 315, cardW);
             addToggle("Direction", "Facing direction", () -> ClientCore.CONFIG.showDirection, v -> ClientCore.CONFIG.showDirection = v, contentX + cardW + 14, top + 346, cardW);
-            addToggle("World Clock", "Show in-game time", () -> ClientCore.CONFIG.showClock, v -> ClientCore.CONFIG.showClock = v, contentX, top + 405, cardW);
+            addToggle("World Clock", "Show in-game time", () -> ClientCore.CONFIG.showClock, v -> ClientCore.CONFIG.showClock = v, contentX, top + 385, cardW);
         } else if (page == Page.VISUAL) {
             addToggle("Custom Crosshair", "Personalize your crosshair", () -> ClientCore.CONFIG.customCrosshair, v -> ClientCore.CONFIG.customCrosshair = v, contentX, top + 112, cardW);
             addToggle("Zoom", "Hold your zoom key to zoom", () -> ClientCore.CONFIG.zoomEnabled, v -> ClientCore.CONFIG.zoomEnabled = v, contentX + cardW + 14, top + 112, cardW);
             addToggle("Fullbright", "Increase world brightness", () -> ClientCore.CONFIG.fullbright, v -> ClientCore.CONFIG.fullbright = v, contentX, top + 190, cardW);
         } else if (page == Page.KEYBINDS) {
-            addKeybind("Open Menu", "menu", ClientCore.menu, contentX, top + 105, contentW);
-            addKeybind("Open Waypoints", "waypoint", ClientCore.waypoint, contentX, top + 155, contentW);
-            addKeybind("Toggle HUD", "hud", ClientCore.hud, contentX, top + 205, contentW);
-            addKeybind("Hold Zoom", "zoom", ClientCore.zoom, contentX, top + 255, contentW);
-            addKeybind("Toggle Fullbright", "fullbright", ClientCore.fullbright, contentX, top + 305, contentW);
-            addKeybind("Toggle Crosshair", "crosshair", ClientCore.crosshair, contentX, top + 355, contentW);
-            addKeybind("Open Inventory", "inventory", ClientCore.inventory, contentX, top + 405, contentW);
+            addKeybind("Open Menu", "menu", ClientCore.menu, contentX, top + 100, contentW);
+            addKeybind("Open Waypoints", "waypoint", ClientCore.waypoint, contentX, top + 146, contentW);
+            addKeybind("Toggle HUD", "hud", ClientCore.hud, contentX, top + 192, contentW);
+            addKeybind("Hold Zoom", "zoom", ClientCore.zoom, contentX, top + 238, contentW);
+            addKeybind("Toggle Fullbright", "fullbright", ClientCore.fullbright, contentX, top + 284, contentW);
+            addKeybind("Toggle Crosshair", "crosshair", ClientCore.crosshair, contentX, top + 330, contentW);
+            addKeybind("Open Inventory", "inventory", ClientCore.inventory, contentX, top + 376, contentW);
         } else {
             addRenderableWidget(Button.builder(Component.literal("RESET HUD MODULES"), b -> {
                 ClientCore.CONFIG.hudEnabled = true;
@@ -102,7 +102,7 @@ public final class ControlScreen extends Screen {
         addRenderableWidget(Button.builder(Component.literal(title + "     " + label), b -> {
             waitingForKey = id;
             rebuild();
-        }).bounds(x, y, w, 42).build());
+        }).bounds(x, y, w, 38).build());
     }
 
     @Override
