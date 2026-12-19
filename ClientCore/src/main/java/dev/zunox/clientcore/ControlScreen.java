@@ -21,7 +21,7 @@ public final class ControlScreen extends Screen {
     public ControlScreen() { super(Component.literal("Core Client")); }
 
     @Override protected void init() {
-        panelW = Math.max(280, Math.min(width - 24, 920));
+        panelW = Math.max(280, Math.min(width - 24, 980));
         panelH = Math.max(190, Math.min(height - 24, 640));
         left = (width - panelW) / 2;
         top = (height - panelH) / 2;
@@ -52,7 +52,7 @@ public final class ControlScreen extends Screen {
 
     private int rawCount() {
         return switch (page) {
-            case HUD -> 19;
+            case HUD -> 20;
             case VISUAL -> 3;
             case PERFORMANCE -> 5;
             case KEYBINDS -> 7;
@@ -75,7 +75,7 @@ public final class ControlScreen extends Screen {
 
     private String itemName(int i) {
         return switch (page) {
-            case HUD -> new String[]{"FPS Counter","CPS Counter","Keystrokes","Coordinates","Armor HUD","Biome","Direction","World Clock","Memory Usage","Session Timer","HUD Master","Ping Display","Durability HUD","Active Effects","Speed HUD","Sprint Status","Sneak Status","Dimension","Light Level"}[i];
+            case HUD -> new String[]{"FPS Counter","CPS Counter","Keystrokes","Coordinates","Armor HUD","Biome","Direction","World Clock","Memory Usage","Session Timer","HUD Master","Ping Display","Durability HUD","Active Effects","Speed HUD","Sprint Status","Sneak Status","Dimension","Light Level","FPS Graph"}[i];
             case VISUAL -> new String[]{"Custom Crosshair","Zoom","Fullbright"}[i];
             case PERFORMANCE -> new String[]{"Render Distance","Simulation Distance","Entity Distance","Particles","Performance Preset"}[i];
             case KEYBINDS -> new String[]{"Open Menu","Open Waypoints","Toggle HUD","Hold Zoom","Toggle Fullbright","Toggle Crosshair","Open Inventory"}[i];
@@ -95,7 +95,7 @@ public final class ControlScreen extends Screen {
                 case 11 -> ClientCore.CONFIG.showPing; case 12 -> ClientCore.CONFIG.showDurability;
                 case 13 -> ClientCore.CONFIG.showEffects; case 14 -> ClientCore.CONFIG.showSpeed;
                 case 15 -> ClientCore.CONFIG.showSprint; case 16 -> ClientCore.CONFIG.showSneak;
-                case 17 -> ClientCore.CONFIG.showDimension; case 18 -> ClientCore.CONFIG.showLight;
+                case 17 -> ClientCore.CONFIG.showDimension; case 18 -> ClientCore.CONFIG.showLight; case 19 -> ClientCore.CONFIG.showFpsGraph;
                 default -> ClientCore.CONFIG.hudEnabled;
             };
             case VISUAL -> switch (i) {
@@ -127,7 +127,7 @@ public final class ControlScreen extends Screen {
                 "Show whether sprinting is active.",
                 "Show whether sneaking is active.",
                 "Display the current Minecraft dimension.",
-                "Show the local block light level from 0 to 15."
+                "Show the local block light level from 0 to 15.",\n                "Display a compact live history of your frame rate."
             }[i];
             case VISUAL -> new String[]{
                 "Replace the vanilla crosshair with a clean custom design.",
@@ -231,7 +231,7 @@ public final class ControlScreen extends Screen {
                 case 15 -> ClientCore.CONFIG.showSprint=!ClientCore.CONFIG.showSprint;
                 case 16 -> ClientCore.CONFIG.showSneak=!ClientCore.CONFIG.showSneak;
                 case 17 -> ClientCore.CONFIG.showDimension=!ClientCore.CONFIG.showDimension;
-                case 18 -> ClientCore.CONFIG.showLight=!ClientCore.CONFIG.showLight;
+                case 18 -> ClientCore.CONFIG.showLight=!ClientCore.CONFIG.showLight;\n                case 19 -> ClientCore.CONFIG.showFpsGraph=!ClientCore.CONFIG.showFpsGraph;
             }
         } else if (page == Page.VISUAL) {
             if(i==0) ClientCore.CONFIG.customCrosshair=!ClientCore.CONFIG.customCrosshair;
@@ -260,7 +260,7 @@ public final class ControlScreen extends Screen {
                 ClientCore.CONFIG.showSessionTime=false; ClientCore.CONFIG.showPing=true;
                 ClientCore.CONFIG.showDurability=false; ClientCore.CONFIG.showEffects=false;
                 ClientCore.CONFIG.showSpeed=false; ClientCore.CONFIG.showSprint=false; ClientCore.CONFIG.showSneak=false;
-                ClientCore.CONFIG.showDimension=false; ClientCore.CONFIG.showLight=false;
+                ClientCore.CONFIG.showDimension=false; ClientCore.CONFIG.showLight=false; ClientCore.CONFIG.showFpsGraph=false;
                 ClientCore.CONFIG.fpsPos=0;ClientCore.CONFIG.coordsPos=0;ClientCore.CONFIG.biomePos=0;ClientCore.CONFIG.armorPos=0;
                 ClientCore.CONFIG.cpsPos=1;ClientCore.CONFIG.keysPos=1;ClientCore.CONFIG.directionPos=0;ClientCore.CONFIG.clockPos=0;
                 ClientCore.CONFIG.memoryPos=1;ClientCore.CONFIG.sessionPos=1;ClientCore.CONFIG.pingPos=0;
@@ -389,8 +389,8 @@ public final class ControlScreen extends Screen {
             if(y+ROW_H<=contentTop()||y>=contentBottom()) continue;
             int clippedTop=Math.max(y,contentTop()),clippedBottom=Math.min(y+ROW_H,contentBottom());
             boolean hover=mx>=x&&mx<=x+cw&&my>=y&&my<=y+ROW_H&&my>=contentTop()&&my<=contentBottom();
-            g.fill(x,clippedTop,x+cw,clippedBottom,hover?0xFF1D3444:0xFF111E2B);
-            g.fill(x+1,clippedTop+1,x+cw-1,Math.min(clippedBottom,y+ROW_H-1),hover?0xFF1B2D3B:0xFF142332);
+            g.fill(x,clippedTop,x+cw,clippedBottom,hover?0xFF203B43:0xFF101C29);
+            g.fill(x+1,clippedTop+1,x+cw-1,Math.min(clippedBottom,y+ROW_H-1),hover?0xFF1A303A:0xFF142332);
             g.fill(x,clippedTop,x+cw,Math.max(clippedTop,Math.min(clippedBottom,y+1)),0xFF2A3B4B);
             g.fill(x,clippedTop,x+3,clippedBottom,0xFF9BFF45);
             g.fill(x+12,clippedTop+10,x+15,clippedTop+13,0xFF9BFF45);
