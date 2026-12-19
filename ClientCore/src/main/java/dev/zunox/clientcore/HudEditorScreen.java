@@ -22,6 +22,7 @@ public final class HudEditorScreen extends Screen {
         labels.put("cps","CPS");
         labels.put("direction","Direction");
         labels.put("clock","World Clock");
+        labels.put("keys","Keystrokes");
     }
 
     private int[] position(String id, int index) {
@@ -46,7 +47,7 @@ public final class HudEditorScreen extends Screen {
         int i=0;
         for(var entry:labels.entrySet()) {
             int[] p=position(entry.getKey(),i++);
-            int w=entry.getValue().length()*7+20;
+            int w=entry.getKey().equals("keys")?146:entry.getValue().length()*7+20;
             if(event.x()>=p[0]&&event.x()<=p[0]+w&&event.y()>=p[1]&&event.y()<=p[1]+22) {
                 selected=entry.getKey();
                 dragOffsetX=(int)event.x()-p[0];
@@ -70,12 +71,14 @@ public final class HudEditorScreen extends Screen {
         return super.mouseReleased(event);
     }
 
+    @Override public void onClose() { Minecraft.getInstance().gui.setScreen(new ControlScreen()); }
+
     @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float delta) {
         g.fill(0,0,width,height,0xB9000000);
         g.fill(12,12,width-12,height-12,0xF20D1724);
         g.fill(12,12,width-12,15,0xFF9BFF45);
         g.text(font,"CORE CLIENT  /  HUD EDITOR",28,29,0xFF9BFF45,true);
-        g.text(font,"Drag modules to place them. Positions save automatically.",28,47,0xFF9EADBD,false);
+        g.text(font,"Drag every HUD module, including Keystrokes. Positions save automatically.",28,47,0xFF9EADBD,false);
         int i=0;
         for(var entry:labels.entrySet()) {
             int[] p=position(entry.getKey(),i++);
