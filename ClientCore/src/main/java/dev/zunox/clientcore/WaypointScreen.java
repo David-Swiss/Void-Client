@@ -195,8 +195,9 @@ public final class WaypointScreen extends Screen {
                 dimension += String.format(java.util.Locale.ROOT, "  ·  %.0fm",
                         point.distance(mc.player.getX(), mc.player.getY(), mc.player.getZ()));
             }
-            int dimW = (int)Math.ceil(font.width(dimension) * TEXT_SCALE);
-            drawText(g, fit(dimension, Math.max(40, panelW - 100)),
+            String dimensionLabel = fit(dimension, Math.max(44, panelW / 3));
+            int dimW = (int)Math.ceil(font.width(dimensionLabel) * TEXT_SCALE);
+            drawText(g, dimensionLabel,
                     left + panelW - dimW - 30, y + 15, 0xFF9BFF45, false);
         }
 
