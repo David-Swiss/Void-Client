@@ -111,7 +111,7 @@ public final class InventoryScreen extends Screen {
         g.fill(left, top, left + panelW, top + 3, 0xFF9BFF45);
         g.fill(left, top + 49, left + panelW, top + 50, 0xFF202B34);
 
-        g.fill(left + 17, top + 11, left + 45, top + 39, 0xFF1B3028);
+        g.fill(left + 17, top + 11, left + 45, top + 39, 0xFF17241D);
         g.fill(left + 17, top + 11, left + 45, top + 14, 0xFF9BFF45);
         smallText(g, "I", left + 27, top + 20, 0xFF9BFF45, true);
         smallText(g, "INVENTORY OVERVIEW", left + 56, top + 11, 0xFFF1F5F9, true);
@@ -123,7 +123,7 @@ public final class InventoryScreen extends Screen {
         smallText(g, count, left + panelW - countW - 53, top + 21, 0xFF9BFF45, true);
         g.fill(left + panelW - 37, top + 10, left + panelW - 10, top + 38,
                 mx >= left + panelW - 37 && mx <= left + panelW - 10
-                        && my >= top + 10 && my <= top + 38 ? 0xFF263B4D : 0xFF17212A);
+                        && my >= top + 10 && my <= top + 38 ? 0xFF26323A : 0xFF17212A);
         smallText(g, "X", left + panelW - 28, top + 20, 0xFFF0F4F0, true);
 
         smallText(g, "CARRIED ITEMS", left + 18, top + 66, 0xFFE7EEF5, true);
@@ -149,7 +149,7 @@ public final class InventoryScreen extends Screen {
             boolean hover = mx >= left + 16 && mx <= left + panelW - 16
                     && my >= y && my <= y + ROW_H;
             g.fill(left + 16, y, left + panelW - 16, y + ROW_H,
-                    hover ? 0xFF182938 : 0xFF10171E);
+                    hover ? 0xFF18251D : 0xFF10171E);
             g.fill(left + 16, y, left + 19, y + ROW_H, 0xFF3B5265);
             smallText(g, fit(entry.name(), Math.max(70, panelW - 190)),
                     left + 28, y + 12, 0xFFF0F4F0, true);
@@ -169,7 +169,7 @@ public final class InventoryScreen extends Screen {
 
         int bx = left + panelW - 132, by = top + panelH - 42;
         boolean backHover = mx >= bx && mx <= bx + 116 && my >= by && my <= by + 27;
-        g.fill(bx, by, bx + 116, by + 27, backHover ? 0xFF263B4D : 0xFF1B2B3A);
+        g.fill(bx, by, bx + 116, by + 27, backHover ? 0xFF26323A : 0xFF1B2B3A);
         smallText(g, "BACK TO CLIENT", bx + 17, by + 9, 0xFFE6EFF5, true);
         super.extractRenderState(g, mx, my, delta);
     }
