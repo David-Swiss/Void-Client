@@ -12,6 +12,8 @@ public final class ControlScreen extends Screen {
     private Page page = Page.HUD;
     private String waitingForKey;
     private int left, top, panelW, panelH, scroll;
+    private String search = "";
+    private boolean searchFocused = false;
     private static final int ROW_H = 48, GAP = 9;
 
     public ControlScreen() { super(Component.literal("Core Client")); }
@@ -31,7 +33,7 @@ public final class ControlScreen extends Screen {
     private int columns() { return 1; }
     private int cellW() { return (contentRight() - contentLeft() - (columns() - 1) * 9) / columns(); }
 
-    private int count() {
+    private int rawCount() {
         return switch (page) {
             case HUD -> 9;
             case VISUAL -> 3;
@@ -40,6 +42,18 @@ public final class ControlScreen extends Screen {
             case SETTINGS -> 3;
         };
     }
+
+    private java.util.List<Integer> visibleItems() {
+        java.util.List<Integer> found = new java.util.ArrayList<>();
+        String q = search.toLowerCase(java.util.Locale.ROOT).trim();
+        for (int i=0;i<rawCount();i++) {
+            String name=itemName(i).toLowerCase(java.util.Locale.ROOT);
+            String pageName=page.name().toLowerCase(java.util.Locale.ROOT);
+            if(q.isEmpty() || name.contains(q) || pageName.contains(q) || (page==Page.HUD && "module".contains(q))) found.add(i);
+        }
+        return found;
+    }
+    private int count() { return visibleItems().size(); }
 
     private String itemName(int i) {
         return switch (page) {
@@ -166,13 +180,15 @@ public final class ControlScreen extends Screen {
                 return true;
             }
         }
+        if(mx>=contentLeft() && mx<=contentRight() && my>=top+77 && my<=top+105) { searchFocused=true; return true; }
+        searchFocused=false;
         if(mx>=contentLeft() && mx<=contentRight() && my>=contentTop() && my<=contentBottom()) {
             int colW=cellW(), cols=columns(), gap=9;
             int col=(int)((mx-contentLeft())/(colW+gap));
             if(col<0 || col>=cols) return true;
             int row=(int)((my-contentTop()+scroll)/(ROW_H+GAP));
-            int index=row*cols+col;
-            if(index>=0 && index<count()) { activate(index); return true; }
+            int visibleIndex=row*cols+col;
+            if(visibleIndex>=0 && visibleIndex<count()) { activate(visibleItems().get(visibleIndex)); return true; }
         }
         return super.mouseClicked(event,doubleClick);
     }
@@ -193,6 +209,13 @@ public final class ControlScreen extends Screen {
             InputConstants.Key key=InputConstants.getKey(event);
             if(key.getValue()==InputConstants.KEY_ESCAPE) waitingForKey=null;
             else { ClientCore.setBinding(waitingForKey,key.getValue()); waitingForKey=null; }
+            return true;
+        }
+        if(searchFocused) {
+            int code=InputConstants.getKey(event).getValue();
+            if(code==InputConstants.KEY_ESCAPE) { searchFocused=false; return true; }
+            if(code==InputConstants.KEY_BACKSPACE) { if(!search.isEmpty()) search=search.substring(0,search.length()-1); scroll=0; return true; }
+            if(code>=32 && code<=126 && search.length()<32) { search+=(char)code; scroll=0; return true; }
             return true;
         }
         return super.keyPressed(event);
@@ -224,20 +247,25 @@ public final class ControlScreen extends Screen {
         g.text(font,"CORE CLIENT",left+17,top+panelH-31,0xFF9BFF45,true);
         g.text(font,"FABRIC  /  26.3",left+17,top+panelH-19,0xFF718398,false);
         String heading=page==Page.HUD?"HUD MODULES":page==Page.VISUAL?"VISUAL CUSTOMIZATION":page==Page.KEYBINDS?"KEYBIND CONFIGURATION":page==Page.LAYOUT?"HUD POSITIONING":"CLIENT SETTINGS";
-        g.text(font,heading,contentLeft(),top+68,0xFFF1F5F9,true);
+        g.text(font,heading,contentLeft(),top+56,0xFFF1F5F9,true);
+        g.fill(contentLeft(),top+77,contentRight(),top+105,searchFocused?0xFF263D32:0xFF172737);
+        g.fill(contentLeft(),top+77,contentLeft()+3,top+105,searchFocused?0xFF9BFF45:0xFF526579);
+        String searchLabel=search.isEmpty()?"Search modules and settings...":search;
+        g.text(font,searchLabel,contentLeft()+12,top+87,search.isEmpty()?0xFF8294A8:0xFFE8EDF5,false);
         g.fill(contentLeft(),contentTop()-5,contentRight(),contentTop()-4,0xFF2A3A49);
 
         int cols=columns(), cw=cellW(), rows=(count()+cols-1)/cols;
         for(int i=0;i<count();i++) {
+            int actual=visibleItems().get(i);
             int col=i%cols,row=i/cols;
             int x=contentLeft()+col*(cw+9), y=contentTop()+row*(ROW_H+GAP)-scroll;
             if(y<contentTop()||y+ROW_H>contentBottom()) continue;
             boolean hover=mx>=x&&mx<=x+cw&&my>=y&&my<=y+ROW_H&&my>=contentTop()&&my<=contentBottom();
             g.fill(x,y,x+cw,y+ROW_H,hover?0xFF203345:0xFF142333);
             g.fill(x,y,x+3,y+ROW_H,0xFF9BFF45);
-            g.text(font,itemName(i),x+12,y+8,0xFFE7EDF4,true);
-            String value=itemValue(i);
-            boolean on=(page==Page.HUD||page==Page.VISUAL)&&itemEnabled(i);
+            g.text(font,itemName(actual),x+12,y+8,0xFFE7EDF4,true);
+            String value=itemValue(actual);
+            boolean on=(page==Page.HUD||page==Page.VISUAL)&&itemEnabled(actual);
             int valueColor=on?0xFF9BFF45:0xFF9BAABD;
             int valueW=font.width(value);
             g.fill(x+cw-valueW-19,y+8,x+cw-10,y+29,on?0xFF24442E:0xFF263342);
