@@ -12,7 +12,6 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.resources.Identifier;
-import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import java.nio.file.Files;
@@ -55,20 +54,19 @@ public final class ClientCore implements ClientModInitializer {
   HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR,Identifier.fromNamespaceAndPath("clientcore","hud"),Hud::render);
   LOG.info("Core Client initialized");
  }
- private KeyMapping register(String name,int key){return KeyMappingHelper.registerKeyMapping(new KeyMapping(name,InputConstants.Type.KEYSYM,key,CATEGORY));}
+ private KeyMapping register(String name,int key){return KeyMappingHelper.registerKeyMapping(new KeyMapping(name,InputConstants.Type.KEYBOARD,key,CATEGORY));}
  public static void setBinding(String id,int key){
   KeyMapping mapping=switch(id){case "menu"->menu;case "waypoint"->waypoint;case "hud"->hud;case "zoom"->zoom;case "fullbright"->fullbright;case "crosshair"->crosshair;default->null;};
   if(mapping==null)return;
-  mapping.setKey(InputConstants.Type.KEYSYM.getOrCreate(key));
+  mapping.setKey(InputConstants.Type.KEYBOARD.getOrCreate(key));
   KeyMapping.resetMapping();
   switch(id){case "menu"->CONFIG.menuKey=key;case "waypoint"->CONFIG.waypointKey=key;case "hud"->CONFIG.hudKey=key;case "zoom"->CONFIG.zoomKey=key;case "fullbright"->CONFIG.fullbrightKey=key;case "crosshair"->CONFIG.crosshairKey=key;}
   CONFIG.save();
  }
  private void updateClicks(Minecraft c){
   if(c.getWindow()==null)return;
-  long w=c.getWindow().getWindow();
-  boolean l=GLFW.glfwGetMouseButton(w,GLFW.GLFW_MOUSE_BUTTON_LEFT)==GLFW.GLFW_PRESS;
-  boolean r=GLFW.glfwGetMouseButton(w,GLFW.GLFW_MOUSE_BUTTON_RIGHT)==GLFW.GLFW_PRESS;
+  boolean l=c.mouseHandler.isLeftPressed();
+  boolean r=c.mouseHandler.isRightPressed();
   long now=System.currentTimeMillis();
   if(l&&!previousLeft)LEFT_CLICKS.addLast(now);
   if(r&&!previousRight)RIGHT_CLICKS.addLast(now);
@@ -89,7 +87,7 @@ public final class ClientCore implements ClientModInitializer {
  }
  private static void saveWaypoint(Minecraft c){
   if(c.player==null||c.level==null)return;
-  CONFIG.waypoints.add(new Point("Waypoint "+(CONFIG.waypoints.size()+1),c.level.dimension().location().toString(),c.player.getX(),c.player.getY(),c.player.getZ()));
+  CONFIG.waypoints.add(new Point("Waypoint "+(CONFIG.waypoints.size()+1),c.level.dimension().toString(),c.player.getX(),c.player.getY(),c.player.getZ()));
   CONFIG.save();
  }
  public static final class Config {
