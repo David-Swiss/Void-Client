@@ -107,15 +107,15 @@ public final class InventoryScreen extends Screen {
         g.fill(0, 0, width, height, 0xC900050B);
         g.fill(left - 2, top - 2, left + panelW + 2, top + panelH + 2, 0xFF050A11);
         g.fill(left, top, left + panelW, top + panelH, 0xF20C1622);
-        g.fill(left, top, left + panelW, top + 50, 0xFF111E2C);
+        g.fill(left, top, left + panelW, top + 50, 0xFF0D141B);
         g.fill(left, top, left + panelW, top + 3, 0xFF9BFF45);
-        g.fill(left, top + 49, left + panelW, top + 50, 0xFF2A3B4C);
+        g.fill(left, top + 49, left + panelW, top + 50, 0xFF202B34);
 
         g.fill(left + 17, top + 11, left + 45, top + 39, 0xFF1B3028);
         g.fill(left + 17, top + 11, left + 45, top + 14, 0xFF9BFF45);
         smallText(g, "I", left + 27, top + 20, 0xFF9BFF45, true);
         smallText(g, "INVENTORY OVERVIEW", left + 56, top + 11, 0xFFF1F5F9, true);
-        smallText(g, "ITEM COUNTS  /  CORE CLIENT", left + 56, top + 27, 0xFF8296AA, false);
+        smallText(g, "ITEM COUNTS  /  CORE CLIENT", left + 56, top + 27, 0xFF8A9890, false);
 
         int itemCount = entries().size();
         String count = itemCount + " ITEM TYPES";
@@ -123,13 +123,13 @@ public final class InventoryScreen extends Screen {
         smallText(g, count, left + panelW - countW - 53, top + 21, 0xFF9BFF45, true);
         g.fill(left + panelW - 37, top + 10, left + panelW - 10, top + 38,
                 mx >= left + panelW - 37 && mx <= left + panelW - 10
-                        && my >= top + 10 && my <= top + 38 ? 0xFF263B4D : 0xFF1D2B3A);
-        smallText(g, "X", left + panelW - 28, top + 20, 0xFFE7EDF4, true);
+                        && my >= top + 10 && my <= top + 38 ? 0xFF263B4D : 0xFF17212A);
+        smallText(g, "X", left + panelW - 28, top + 20, 0xFFF0F4F0, true);
 
         smallText(g, "CARRIED ITEMS", left + 18, top + 66, 0xFFE7EEF5, true);
         smallText(g, "Combined quantities from your main inventory slots.", left + 18, top + 82,
-                0xFF8194A8, false);
-        g.fill(left + 16, listTop() - 8, left + panelW - 16, listTop() - 7, 0xFF263747);
+                0xFF89958F, false);
+        g.fill(left + 16, listTop() - 8, left + panelW - 16, listTop() - 7, 0xFF202B34);
 
         List<ItemEntry> itemEntries = entries();
         int shown = Math.min(visibleRows(), Math.max(0, itemEntries.size() - scroll));
@@ -149,10 +149,10 @@ public final class InventoryScreen extends Screen {
             boolean hover = mx >= left + 16 && mx <= left + panelW - 16
                     && my >= y && my <= y + ROW_H;
             g.fill(left + 16, y, left + panelW - 16, y + ROW_H,
-                    hover ? 0xFF182938 : 0xFF101C29);
+                    hover ? 0xFF182938 : 0xFF10171E);
             g.fill(left + 16, y, left + 19, y + ROW_H, 0xFF3B5265);
             smallText(g, fit(entry.name(), Math.max(70, panelW - 190)),
-                    left + 28, y + 12, 0xFFEAF0F6, true);
+                    left + 28, y + 12, 0xFFF0F4F0, true);
 
             String quantity = "× " + entry.count();
             int quantityW = (int)Math.ceil(font.width(quantity) * TEXT_SCALE);
@@ -165,7 +165,7 @@ public final class InventoryScreen extends Screen {
         if (itemEntries.size() > visibleRows())
             smallText(g, "SCROLL TO BROWSE  ·  " + (scroll + 1) + "-" + (scroll + shown)
                     + " / " + itemEntries.size(), left + 18, top + panelH - 25,
-                    0xFF71869A, false);
+                    0xFF77847C, false);
 
         int bx = left + panelW - 132, by = top + panelH - 42;
         boolean backHover = mx >= bx && mx <= bx + 116 && my >= by && my <= by + 27;
