@@ -1,6 +1,5 @@
 package dev.zunox.clientcore;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.KeyEvent;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -40,28 +39,52 @@ public final class ControlScreen extends Screen {
             addToggle("Coordinates", "Position and direction", () -> ClientCore.CONFIG.showCoords, v -> ClientCore.CONFIG.showCoords = v, contentX + cardW + 14, top + 190, cardW);
             addToggle("Armor HUD", "Equipment status overlay", () -> ClientCore.CONFIG.showArmor, v -> ClientCore.CONFIG.showArmor = v, contentX, top + 268, cardW);
             addToggle("HUD Master", "Show or hide the HUD", () -> ClientCore.CONFIG.hudEnabled, v -> ClientCore.CONFIG.hudEnabled = v, contentX + cardW + 14, top + 268, cardW);
+            addToggle("Biome", "Current biome name", () -> ClientCore.CONFIG.showBiome, v -> ClientCore.CONFIG.showBiome = v, contentX, top + 346, cardW);
+            addToggle("Direction", "Facing direction", () -> ClientCore.CONFIG.showDirection, v -> ClientCore.CONFIG.showDirection = v, contentX + cardW + 14, top + 346, cardW);
+            addToggle("World Clock", "Show in-game time", () -> ClientCore.CONFIG.showClock, v -> ClientCore.CONFIG.showClock = v, contentX, top + 405, cardW);
         } else if (page == Page.VISUAL) {
             addToggle("Custom Crosshair", "Personalize your crosshair", () -> ClientCore.CONFIG.customCrosshair, v -> ClientCore.CONFIG.customCrosshair = v, contentX, top + 112, cardW);
-            addToggle("Zoom", "Client-side zoom toggle", () -> ClientCore.CONFIG.zoomEnabled, v -> ClientCore.CONFIG.zoomEnabled = v, contentX + cardW + 14, top + 112, cardW);
+            addToggle("Zoom", "Hold your zoom key to zoom", () -> ClientCore.CONFIG.zoomEnabled, v -> ClientCore.CONFIG.zoomEnabled = v, contentX + cardW + 14, top + 112, cardW);
             addToggle("Fullbright", "Increase world brightness", () -> ClientCore.CONFIG.fullbright, v -> ClientCore.CONFIG.fullbright = v, contentX, top + 190, cardW);
         } else if (page == Page.KEYBINDS) {
             addKeybind("Open Menu", "menu", ClientCore.menu, contentX, top + 105, contentW);
-            addKeybind("Add Waypoint", "waypoint", ClientCore.waypoint, contentX, top + 155, contentW);
+            addKeybind("Open Waypoints", "waypoint", ClientCore.waypoint, contentX, top + 155, contentW);
             addKeybind("Toggle HUD", "hud", ClientCore.hud, contentX, top + 205, contentW);
             addKeybind("Hold Zoom", "zoom", ClientCore.zoom, contentX, top + 255, contentW);
             addKeybind("Toggle Fullbright", "fullbright", ClientCore.fullbright, contentX, top + 305, contentW);
             addKeybind("Toggle Crosshair", "crosshair", ClientCore.crosshair, contentX, top + 355, contentW);
+            addKeybind("Open Inventory", "inventory", ClientCore.inventory, contentX, top + 405, contentW);
         } else {
             addRenderableWidget(Button.builder(Component.literal("RESET HUD MODULES"), b -> {
                 ClientCore.CONFIG.hudEnabled = true;
                 ClientCore.CONFIG.showFps = true;
                 ClientCore.CONFIG.showCoords = true;
                 ClientCore.CONFIG.showArmor = true;
+                ClientCore.CONFIG.showBiome = true;
+                ClientCore.CONFIG.showDirection = true;
+                ClientCore.CONFIG.showClock = false;
                 ClientCore.CONFIG.showCps = false;
                 ClientCore.CONFIG.showKeystrokes = false;
                 ClientCore.CONFIG.save();
                 rebuild();
             }).bounds(contentX, top + 112, contentW, 30).build());
+            addRenderableWidget(Button.builder(Component.literal("RESET VISUAL MODULES"), b -> {
+                ClientCore.CONFIG.customCrosshair = false;
+                ClientCore.CONFIG.zoomEnabled = false;
+                ClientCore.CONFIG.fullbright = false;
+                ClientCore.CONFIG.save();
+                rebuild();
+            }).bounds(contentX, top + 154, contentW, 30).build());
+            addRenderableWidget(Button.builder(Component.literal("RESET ALL KEYBINDS"), b -> {
+                ClientCore.setBinding("menu", InputConstants.KEY_RSHIFT);
+                ClientCore.setBinding("waypoint", InputConstants.KEY_F9);
+                ClientCore.setBinding("hud", InputConstants.KEY_F8);
+                ClientCore.setBinding("zoom", InputConstants.KEY_C);
+                ClientCore.setBinding("fullbright", InputConstants.KEY_B);
+                ClientCore.setBinding("crosshair", InputConstants.KEY_H);
+                ClientCore.setBinding("inventory", InputConstants.KEY_I);
+                rebuild();
+            }).bounds(contentX, top + 196, contentW, 30).build());
         }
     }
 
@@ -125,7 +148,7 @@ public final class ControlScreen extends Screen {
         g.text(font, page == Page.HUD ? "HUD MODULES" : page == Page.VISUAL ? "VISUAL MODULES" : page == Page.KEYBINDS ? "KEYBIND SETTINGS" : "SETTINGS",
             left + 190, top + 34, 0xFFF1F5F9, true);
         g.text(font, page == Page.HUD ? "Monitor your game in real time" :
-            page == Page.VISUAL ? "Tune your visual experience" : "Manage your client setup",
+            page == Page.VISUAL ? "Tune your visual experience" : page == Page.KEYBINDS ? "Change every client shortcut" : "Manage your client setup",
             left + 190, top + 53, 0xFF8796A8, false);
         g.fill(left + 190, top + 78, left + panelW - 24, top + 79, 0xFF263342);
         g.text(font, "CORE CLIENT  /  FABRIC", left + 20, top + panelH - 25, 0xFF667789, false);
