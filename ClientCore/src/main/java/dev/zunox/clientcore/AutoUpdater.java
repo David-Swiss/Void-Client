@@ -13,7 +13,6 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
 import java.time.Duration;
 import java.util.HexFormat;
@@ -95,14 +94,14 @@ final class AutoUpdater {
   long pid=ProcessHandle.current().pid();
   if(System.getProperty("os.name").toLowerCase().contains("win")){
    Path script=target.resolveSibling("core-client-update.ps1");
-   String body="$ErrorActionPreference = 'Stop'\n$gamePid = "+pid+"\n$pending = '"+ps(pending.toString())+"'\n$target = '"+ps(target.toString())+"'\n"+
-    "while (Get-Process -Id $gamePid -ErrorAction SilentlyContinue) { Start-Sleep -Seconds 2 }\n"+
-    "Move-Item -LiteralPath $pending -Destination $target -Force\nRemove-Item -LiteralPath $PSCommandPath -Force\n";
+   String body="$ErrorActionPreference = 'Stop'\\n$gamePid = "+pid+"\\n$pending = '"+ps(pending.toString())+"'\\n$target = '"+ps(target.toString())+"'\\n"+
+    "while (Get-Process -Id $gamePid -ErrorAction SilentlyContinue) { Start-Sleep -Seconds 2 }\\n"+
+    "Move-Item -LiteralPath $pending -Destination $target -Force\\nRemove-Item -LiteralPath $PSCommandPath -Force\\n";
    Files.writeString(script,body);
    new ProcessBuilder("powershell.exe","-NoProfile","-ExecutionPolicy","Bypass","-WindowStyle","Hidden","-File",script.toString())
     .redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start();
   }else{
-   String command="while kill -0 "+pid+" 2>/dev/null; do sleep 2; done; mv -f -- "$1" "$2"";
+   String command="while kill -0 "+pid+" 2>/dev/null; do sleep 2; done; mv -f -- \"$1\" \"$2\"";
    new ProcessBuilder("sh","-c",command,"core-client-updater",pending.toString(),target.toString())
     .redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start();
   }
