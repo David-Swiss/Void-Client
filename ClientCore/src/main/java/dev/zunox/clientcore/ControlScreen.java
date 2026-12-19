@@ -14,24 +14,24 @@ public final class ControlScreen extends Screen {
     private int left, top, panelW, panelH, scroll;
     private String search = "";
     private boolean searchFocused = false;
-    private static final float TEXT_SCALE = 0.88f;
-    private static final int ROW_H = 66, GAP = 10;
+    private static final float TEXT_SCALE = 0.82f;
+    private static final int ROW_H = 62, GAP = 9;
 
     public ControlScreen() { super(Component.literal("Core Client")); }
 
     @Override protected void init() {
-        panelW = Math.max(280, Math.min(width - 20, 820));
-        panelH = Math.max(190, Math.min(height - 20, 560));
+        panelW = Math.max(280, Math.min(width - 24, 920));
+        panelH = Math.max(190, Math.min(height - 24, 640));
         left = (width - panelW) / 2;
         top = (height - panelH) / 2;
         scroll = 0;
     }
 
-    private int contentTop() { return top + 116; }
-    private int contentLeft() { return left + 158; }
-    private int contentRight() { return left + panelW - 18; }
-    private int contentBottom() { return top + panelH - 34; }
-    private int columns() { return contentRight()-contentLeft() >= 560 ? 2 : 1; }
+    private int contentTop() { return top + 128; }
+    private int contentLeft() { return left + Math.min(166,Math.max(132,panelW/4)); }
+    private int contentRight() { return left + panelW - 22; }
+    private int contentBottom() { return top + panelH - 42; }
+    private int columns() { return contentRight()-contentLeft() >= 540 ? 2 : 1; }
     private int cellW() { return (contentRight() - contentLeft() - (columns() - 1) * 9) / columns(); }
 
     private void smallText(GuiGraphicsExtractor g,String value,int x,int y,int color,boolean shadow) {
@@ -274,13 +274,13 @@ public final class ControlScreen extends Screen {
         if(mx>=left+panelW-34 && mx<=left+panelW-10 && my>=top+9 && my<=top+33) { onClose(); return true; }
         Page[] pages=Page.values();
         for(int i=0;i<pages.length;i++) {
-            int x=left+12, y=top+58+i*42, w=132, h=34;
+            int x=left+10, y=top+58+i*39, w=Math.max(100,contentLeft()-left-20), h=32;
             if(mx>=x && mx<=x+w && my>=y && my<=y+h) {
                 if(page!=pages[i]) { page=pages[i]; scroll=0; waitingForKey=null; }
                 return true;
             }
         }
-        if(mx>=contentLeft() && mx<=contentRight() && my>=top+77 && my<=top+105) { searchFocused=true; return true; }
+        if(mx>=contentLeft() && mx<=contentRight() && my>=top+82 && my<=top+112) { searchFocused=true; return true; }
         searchFocused=false;
         if(mx>=contentLeft() && mx<=contentRight() && my>=contentTop() && my<=contentBottom()) {
             int colW=cellW(), cols=columns(), gap=9;
@@ -328,33 +328,41 @@ public final class ControlScreen extends Screen {
         g.fill(left-1,top-1,left+panelW+1,top+panelH+1,0xFF080E17);
         g.fill(left,top,left+panelW,top+panelH,0xF20D1724);
         g.fill(left,top,left+panelW,top+3,0xFF9BFF45);
-        g.fill(left,top+4,left+panelW,top+39,0xFF111F2E);
-        smallText(g,"CORE CLIENT",left+18,top+13,0xFF9BFF45,true);
-        smallText(g,"CONTROL CENTER  /  FABRIC",left+126,top+14,0xFF8395A8,false);
+        g.fill(left,top+4,left+panelW,top+46,0xFF101B29);
+        g.fill(left+1,top+46,left+panelW-1,top+47,0xFF263747);
+        g.fill(left+16,top+12,left+39,top+35,0xFF263D32);
+        smallText(g,"C",left+23,top+18,0xFF9BFF45,true);
+        smallText(g,"CORE CLIENT",left+49,top+12,0xFFF0F5FA,true);
+        smallText(g,"CLIENT CONTROL CENTER  /  FABRIC 26.3",left+49,top+27,0xFF8295A8,false);
+        g.fill(left+panelW-142,top+13,left+panelW-48,top+34,0xFF172B25);
+        g.fill(left+panelW-136,top+20,left+panelW-130,top+26,0xFF9BFF45);
+        smallText(g,"AUTO UPDATE",left+panelW-124,top+19,0xFFB9E9B5,true);
         g.fill(left+panelW-35,top+9,left+panelW-10,top+33,0xFF243344);
         smallText(g,"X",left+panelW-27,top+17,0xFFE7EDF4,true);
 
-        g.fill(left+1,top+40,left+148,top+panelH-1,0xFF0A121D);
-        g.fill(left+147,top+40,left+148,top+panelH-1,0xFF263747);
+        g.fill(left+1,top+48,left+contentLeft()-8,top+panelH-1,0xFF0A121D);
+        g.fill(contentLeft()-9,top+48,contentLeft()-8,top+panelH-1,0xFF263747);
         String[] labels={"HUD","VISUALS","KEYBINDS","LAYOUT","SETTINGS"};
         String[] icons={"▦","◈","⌨","↗","⚙"};
         for(int i=0;i<5;i++) {
-            int x=left+12, y=top+58+i*42, w=132, h=34;
+            int x=left+10, y=top+58+i*39, w=Math.min(138,contentLeft()-left-20), h=32;
             boolean active=page.ordinal()==i, hover=mx>=x&&mx<=x+w&&my>=y&&my<=y+h;
             g.fill(x,y,x+w,y+h,active?0xFF263D32:hover?0xFF203044:0x00000000);
             if(active) g.fill(x,y+5,x+3,y+h-5,0xFF9BFF45);
             smallText(g,icons[i],x+11,y+12,active?0xFF9BFF45:0xFF8194A8,true);
             smallText(g,labels[i],x+34,y+12,active?0xFFE8F5E8:0xFF9EADBD,true);
         }
-        smallText(g,"CORE CLIENT",left+17,top+panelH-31,0xFF9BFF45,true);
-        smallText(g,"FABRIC  /  26.3",left+17,top+panelH-19,0xFF718398,false);
+        g.fill(left+12,top+panelH-55,contentLeft()-20,top+panelH-54,0xFF263747);
+        smallText(g,"CORE CLIENT",left+17,top+panelH-39,0xFF9BFF45,true);
+        smallText(g,"FABRIC  /  26.3",left+17,top+panelH-26,0xFF718398,false);
         String heading=page==Page.HUD?"HUD MODULES":page==Page.VISUAL?"VISUAL CUSTOMIZATION":page==Page.KEYBINDS?"KEYBIND CONFIGURATION":page==Page.LAYOUT?"HUD POSITIONING":"CLIENT SETTINGS";
         smallText(g,heading,contentLeft(),top+56,0xFFF1F5F9,true);
-        g.fill(contentLeft(),top+77,contentRight(),top+105,searchFocused?0xFF263D32:0xFF172737);
-        g.fill(contentLeft(),top+77,contentLeft()+3,top+105,searchFocused?0xFF9BFF45:0xFF526579);
+        g.fill(contentLeft(),top+82,contentRight(),top+112,searchFocused?0xFF20372D:0xFF142333);
+        g.fill(contentLeft(),top+82,contentLeft()+3,top+112,searchFocused?0xFF9BFF45:0xFF526579);
         String searchLabel=search.isEmpty()?"Search modules and settings...":search;
-        smallText(g,searchLabel,contentLeft()+12,top+87,search.isEmpty()?0xFF8294A8:0xFFE8EDF5,false);
-        g.fill(contentLeft(),contentTop()-5,contentRight(),contentTop()-4,0xFF2A3A49);
+        smallText(g,searchLabel,contentLeft()+12,top+93,search.isEmpty()?0xFF8294A8:0xFFE8EDF5,false);
+        smallText(g,count()+" ITEMS",contentRight()-58,top+62,0xFF72869A,false);
+        g.fill(contentLeft(),contentTop()-7,contentRight(),contentTop()-6,0xFF2A3A49);
 
         int cols=columns(), cw=cellW(), rows=(count()+cols-1)/cols;
         for(int i=0;i<count();i++) {
@@ -364,9 +372,11 @@ public final class ControlScreen extends Screen {
             if(y+ROW_H<=contentTop()||y>=contentBottom()) continue;
             int clippedTop=Math.max(y,contentTop()),clippedBottom=Math.min(y+ROW_H,contentBottom());
             boolean hover=mx>=x&&mx<=x+cw&&my>=y&&my<=y+ROW_H&&my>=contentTop()&&my<=contentBottom();
-            g.fill(x,clippedTop,x+cw,clippedBottom,hover?0xFF1C3041:0xFF132231);
+            g.fill(x,clippedTop,x+cw,clippedBottom,hover?0xFF1D3444:0xFF111E2B);
+            g.fill(x+1,clippedTop+1,x+cw-1,Math.min(clippedBottom,y+ROW_H-1),hover?0xFF1B2D3B:0xFF142332);
             g.fill(x,clippedTop,x+cw,Math.max(clippedTop,Math.min(clippedBottom,y+1)),0xFF2A3B4B);
-            g.fill(x,clippedTop,x+3,clippedBottom,0xFF7DD957);
+            g.fill(x,clippedTop,x+3,clippedBottom,0xFF9BFF45);
+            g.fill(x+12,clippedTop+10,x+15,clippedTop+13,0xFF9BFF45);
             String title=fitText(itemName(actual),Math.max(40,cw-82));
             if(y+13>=contentTop()&&y+20<=contentBottom())smallText(g,title,x+14,y+11,0xFFF0F4F8,true);
             String description=itemDescription(actual);
@@ -396,7 +406,8 @@ public final class ControlScreen extends Screen {
             int thumbY=contentTop()+(maxScroll==0?0:(viewH-thumbH)*scroll/maxScroll);
             g.fill(trackX-2,thumbY,trackX+2,thumbY+thumbH,0xFF9BFF45);
         }
-        smallText(g,"CORE CLIENT  /  "+page.name()+"  /  CLICK TO CONFIGURE",contentLeft(),top+panelH-19,0xFF718398,false);
+        smallText(g,"CORE CLIENT  /  "+page.name()+"  /  CONFIGURATION",contentLeft(),top+panelH-25,0xFF718398,false);
+        smallText(g,"ESC TO CLOSE  ·  CHANGES SAVE AUTOMATICALLY",contentRight()-188,top+panelH-25,0xFF718398,false);
         super.extractRenderState(g,mx,my,delta);
     }
 
