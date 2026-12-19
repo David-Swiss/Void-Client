@@ -23,7 +23,9 @@ import java.util.regex.Pattern;
 
 final class AutoUpdater {
  private static final String RELEASE_API="https://api.github.com/repos/David-Swiss/Void-Client/releases?per_page=100";
- private static final HttpClient HTTP=HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(12)).build();
+ // GitHub release assets redirect to a CDN; without NORMAL redirects every JAR download fails with HTTP 302.
+ private static final HttpClient HTTP=HttpClient.newBuilder()
+  .connectTimeout(Duration.ofSeconds(12)).followRedirects(HttpClient.Redirect.NORMAL).build();
  private static final AtomicBoolean STARTED=new AtomicBoolean();
  private static final AtomicBoolean STAGED=new AtomicBoolean();
  private static final AtomicReference<String> MESSAGE=new AtomicReference<>();
@@ -43,7 +45,10 @@ final class AutoUpdater {
  static void tick(Minecraft client){
   if(client.player==null)return;
   String message=MESSAGE.getAndSet(null);
-  if(message!=null)ClientCore.LOG.info("[Core Client] {}",message);
+  if(message!=null){
+   ClientCore.LOG.info("[Core Client] {}",message);
+   client.player.displayClientMessage(net.minecraft.network.chat.Component.literal("[Core Client] "+message),false);
+  }
  }
  private static void checkAndStage(){
   try{
@@ -95,7 +100,9 @@ final class AutoUpdater {
    STAGED.set(true);
    MESSAGE.set("Update "+tag+" ist geladen und geprüft. Bitte Minecraft vollständig beenden; die Mod wird dann ersetzt.");
   }catch(Exception e){
-   ClientCore.LOG.warn("Core Client update check failed: {}",e.toString());
+   String reason=e.getMessage()==null?e.getClass().getSimpleName():e.getMessage();
+   MESSAGE.set("Update-Prüfung fehlgeschlagen: "+reason);
+   ClientCore.LOG.warn("Core Client update check failed",e);
   }
  }
  private static int versionBuild(String version){
