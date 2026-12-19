@@ -38,7 +38,6 @@ public final class Hud {
    if(cfg.showCoords)textAt(g,c,"coords",String.format(Locale.ROOT,"XYZ %.0f %.0f %.0f",c.player.getX(),c.player.getY(),c.player.getZ()),cfg.coordsPos,rows,0xFFE8EDF5);
    if(cfg.showBiome)textAt(g,c,"biome","BIO "+biomeName(c),cfg.biomePos,rows,0xFFE8EDF5);
    if(cfg.showArmor)textAt(g,c,"armor","ARM "+c.player.getArmorValue(),cfg.armorPos,rows,0xFFE8EDF5);
-   if(cfg.showCps)textAt(g,c,"cps","CPS L"+ClientCore.leftCps+" R"+ClientCore.rightCps,cfg.cpsPos,rows,0xFFE8EDF5);
    if(cfg.showDirection)textAt(g,c,"direction","DIR "+c.player.getDirection().getName().toUpperCase(Locale.ROOT),cfg.directionPos,rows,0xFFE8EDF5);
    if(cfg.showClock){long t=Math.floorMod(c.level.getGameTime()+6000L,24000L);textAt(g,c,"clock",String.format(Locale.ROOT,"TIME %02d:%02d",t/1000,(t%1000)*60/1000),cfg.clockPos,rows,0xFFE8EDF5);}
    if(cfg.showPing){
@@ -79,7 +78,7 @@ public final class Hud {
  }
  private static void keysAt(GuiGraphicsExtractor g,Minecraft c,int pos,int[] rows){
   int p=Math.floorMod(pos,4),sw=c.getWindow().getGuiScaledWidth(),sh=c.getWindow().getGuiScaledHeight();
-  int w=96,h=38;
+  int w=108,h=50;
   int x=(p==1)?(sw-w)/2:(p==3?sw-w-7:7);
   int y=(p>=2)?sh-h-7-rows[p]*44:7+rows[p]*44;
   if(ClientCore.CONFIG.hudX.containsKey("keys")&&ClientCore.CONFIG.hudY.containsKey("keys")){x=(int)(ClientCore.CONFIG.hudX.get("keys")*sw);y=(int)(ClientCore.CONFIG.hudY.get("keys")*sh);}
@@ -92,8 +91,12 @@ public final class Hud {
   key(g,c,x+15,y+16,14,11,keyLabel(o.keyDown),o.keyDown.isDown());
   key(g,c,x+30,y+16,14,11,keyLabel(o.keyRight),o.keyRight.isDown());
   key(g,c,x,y+29,44,7,"SPACE",o.keyJump.isDown());
-  key(g,c,x+49,y+4,20,11,"LMB",c.mouseHandler.isLeftPressed());
-  key(g,c,x+72,y+4,20,11,"RMB",c.mouseHandler.isRightPressed());
+  key(g,c,x+49,y+4,25,11,"LMB",c.mouseHandler.isLeftPressed());
+  key(g,c,x+78,y+4,25,11,"RMB",c.mouseHandler.isRightPressed());
+  if(ClientCore.CONFIG.showCps){
+   String cps="LMB "+ClientCore.leftCps+" CPS   RMB "+ClientCore.rightCps+" CPS";
+   smallText(g,c.font,cps,x+7,y+38,0xFFE8EDF5,true);
+  }
   rows[p]++;
  }
  private static void fpsGraph(GuiGraphicsExtractor g,Minecraft c,int position,int[] rows){
