@@ -33,7 +33,8 @@ public final class Hud {
   var cfg=ClientCore.CONFIG;
   if(cfg.hudEnabled){
    int[] rows=new int[4];
-   if(cfg.showFps){textAt(g,c,"fps","FPS "+c.getFps(),cfg.fpsPos,rows,0xFF9BFF45);if(cfg.showFpsGraph)fpsGraph(g,c,cfg.fpsPos,rows);}
+   if(cfg.showFps)textAt(g,c,"fps","FPS "+c.getFps(),cfg.fpsPos,rows,0xFF9BFF45);
+   if(cfg.showFpsGraph)fpsGraph(g,c,cfg.fpsPos,rows);
    if(cfg.showCoords)textAt(g,c,"coords",String.format(Locale.ROOT,"XYZ %.0f %.0f %.0f",c.player.getX(),c.player.getY(),c.player.getZ()),cfg.coordsPos,rows,0xFFE8EDF5);
    if(cfg.showBiome)textAt(g,c,"biome","BIO "+biomeName(c),cfg.biomePos,rows,0xFFE8EDF5);
    if(cfg.showArmor)textAt(g,c,"armor","ARM "+c.player.getArmorValue(),cfg.armorPos,rows,0xFFE8EDF5);
@@ -93,7 +94,6 @@ public final class Hud {
   key(g,c,x,y+29,44,7,"SPACE",o.keyJump.isDown());
   key(g,c,x+49,y+4,20,11,"LMB",c.mouseHandler.isLeftPressed());
   key(g,c,x+72,y+4,20,11,"RMB",c.mouseHandler.isRightPressed());
-  smallText(g,c.font,ClientCore.leftCps+" | "+ClientCore.rightCps+" CPS",x+49,y+20,0xFFB8C4D2,false);
   rows[p]++;
  }
  private static void fpsGraph(GuiGraphicsExtractor g,Minecraft c,int position,int[] rows){
