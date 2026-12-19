@@ -39,7 +39,7 @@ public final class ControlScreen extends Screen {
     private int sidebarNavTop() { return top + (tinyHeight() ? 56 : compactHeight() ? 58 : 82); }
     private int sidebarStep() { return tinyHeight() ? 20 : compactHeight() ? 28 : 39; }
     private int sidebarItemHeight() { return tinyHeight() ? 18 : compactHeight() ? 24 : 33; }
-    private int rowHeight() { return tinyHeight() ? 52 : compactHeight() ? 62 : 74; }
+    private int rowHeight() { return tinyHeight() ? 52 : compactHeight() ? 62 : 70; }
     private int rowStride() { return rowHeight() + GAP; }
     private int searchTop() { return top + (tinyHeight() ? 67 : compactHeight() ? 82 : 98); }
     private int contentTop() { return top + (tinyHeight() ? 105 : compactHeight() ? 122 : 145); }
@@ -563,6 +563,7 @@ public final class ControlScreen extends Screen {
                     && my >= contentTop() && my <= contentBottom();
             boolean togglePage = page == Page.HUD || page == Page.VISUAL;
             boolean enabled = togglePage && itemEnabled(actual);
+            boolean compactCard = cw < 320 || rowHeight() < 70;
 
             g.fill(x - 1, clipTop - 1, cardRight + 1, clipBottom + 1,
                     hover ? 0xFF405568 : 0xFF263747);
@@ -572,9 +573,9 @@ public final class ControlScreen extends Screen {
                     togglePage && enabled ? 0xFF9BFF45 : 0xFF314557);
 
             // Consistent compact module icon.
-            int iconLeft = x + (cw < 320 ? 8 : 11);
-            int iconTop = y + (cw < 320 ? 17 : 19);
-            int iconSize = cw < 320 ? 28 : 36;
+            int iconLeft = x + (compactCard ? 8 : 11);
+            int iconTop = y + (compactCard ? (rowHeight() - 28) / 2 : 19);
+            int iconSize = compactCard ? 28 : 36;
             g.fill(iconLeft, iconTop, iconLeft + iconSize, iconTop + iconSize,
                     hover ? 0xFF263B4A : 0xFF1A2B3A);
             g.fill(iconLeft, iconTop, iconLeft + 2, iconTop + iconSize,
@@ -585,11 +586,11 @@ public final class ControlScreen extends Screen {
                     iconTop + (iconSize == 28 ? 10 : 14),
                     togglePage && enabled ? 0xFFBFF3A8 : 0xFFD1DCE6, true);
 
-            int textX = x + (cw < 320 ? 46 : 58);
-            int textMax = Math.max(42, cw - (cw < 320 ? 116 : 160));
+            int textX = x + (compactCard ? 46 : 58);
+            int textMax = Math.max(42, cw - (compactCard ? 116 : 160));
             String title = fitText(itemName(actual), textMax);
-            smallText(g, title, textX, y + (cw < 320 ? 16 : 20), 0xFFEAF0F6, true);
-            if (cw >= 320) {
+            smallText(g, title, textX, y + (compactCard ? 16 : 20), 0xFFEAF0F6, true);
+            if (!compactCard) {
                 String description = fitText(itemDescription(actual), textMax);
                 smallText(g, description, textX, y + 40, 0xFF8194A8, false);
             }
@@ -597,14 +598,14 @@ public final class ControlScreen extends Screen {
             // Real state/action chip at the right. Settings resets require confirmation.
             if (togglePage) {
                 String state = enabled ? "ON" : "OFF";
-                int switchW = cw < 320 ? 30 : 37;
-                int sx = cardRight - (cw < 320 ? 39 : 49), sy = y + (cw < 320 ? 21 : 27);
-                smallText(g, enabled ? "ON" : "OFF", cardRight - (cw < 320 ? 68 : 83),
-                        y + (cw < 320 ? 25 : 31), enabled ? 0xFF9BFF45 : 0xFF8393A3, true);
-                g.fill(sx, sy, sx + switchW, sy + (cw < 320 ? 18 : 20),
+                int switchW = compactCard ? 30 : 37;
+                int sx = cardRight - (compactCard ? 39 : 49), sy = y + (compactCard ? 21 : 27);
+                smallText(g, enabled ? "ON" : "OFF", cardRight - (compactCard ? 68 : 83),
+                        y + (compactCard ? 25 : 31), enabled ? 0xFF9BFF45 : 0xFF8393A3, true);
+                g.fill(sx, sy, sx + switchW, sy + (compactCard ? 18 : 20),
                         enabled ? 0xFF315D38 : 0xFF344250);
                 int knobX = enabled ? sx + switchW - 14 : sx + 2;
-                g.fill(knobX, sy + 3, knobX + 12, sy + (cw < 320 ? 15 : 17),
+                g.fill(knobX, sy + 3, knobX + 12, sy + (compactCard ? 15 : 17),
                         enabled ? 0xFFB8F39D : 0xFF9AA8B5);
             } else {
                 String value = page == Page.SETTINGS && confirmResetIndex == actual
