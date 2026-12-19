@@ -8,7 +8,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 
 public final class ControlScreen extends Screen {
-    private enum Page { HUD, VISUAL, KEYBINDS, SETTINGS }
+    private enum Page { HUD, VISUAL, KEYBINDS, LAYOUT, SETTINGS }
     private Page page = Page.HUD;
     private String waitingForKey;
     private int left, top, panelW, panelH;
@@ -25,7 +25,7 @@ public final class ControlScreen extends Screen {
         addRenderableWidget(nav("HUD", Page.HUD, left + 16, top + 92, sideW - 32));
         addRenderableWidget(nav("VISUAL", Page.VISUAL, left + 16, top + 138, sideW - 32));
         addRenderableWidget(nav("KEYBINDS", Page.KEYBINDS, left + 16, top + 184, sideW - 32));
-        addRenderableWidget(nav("SETTINGS", Page.SETTINGS, left + 16, top + 230, sideW - 32));
+        addRenderableWidget(nav("HUD LAYOUT", Page.LAYOUT, left + 16, top + 276, sideW - 32));\n        addRenderableWidget(nav("SETTINGS", Page.SETTINGS, left + 16, top + 322, sideW - 32));
         addRenderableWidget(Button.builder(Component.literal("CLOSE  ×"), b -> onClose())
             .bounds(left + 18, top + panelH - 48, sideW - 36, 28).build());
 
@@ -122,6 +122,35 @@ public final class ControlScreen extends Screen {
         return super.keyPressed(event);
     }
 
+    private void addPosition(String title, String field, int x, int y, int w) {
+        int current = switch (field) {
+            case "fpsPos" -> ClientCore.CONFIG.fpsPos;
+            case "coordsPos" -> ClientCore.CONFIG.coordsPos;
+            case "biomePos" -> ClientCore.CONFIG.biomePos;
+            case "armorPos" -> ClientCore.CONFIG.armorPos;
+            case "cpsPos" -> ClientCore.CONFIG.cpsPos;
+            case "keysPos" -> ClientCore.CONFIG.keysPos;
+            case "directionPos" -> ClientCore.CONFIG.directionPos;
+            default -> ClientCore.CONFIG.clockPos;
+        };
+        String[] names = {"TOP LEFT", "TOP RIGHT", "BOTTOM LEFT", "BOTTOM RIGHT"};
+        addRenderableWidget(Button.builder(Component.literal(title + "     " + names[Math.floorMod(current, 4)] + "  ›"), b -> {
+            int next = (current + 1) % 4;
+            switch (field) {
+                case "fpsPos" -> ClientCore.CONFIG.fpsPos = next;
+                case "coordsPos" -> ClientCore.CONFIG.coordsPos = next;
+                case "biomePos" -> ClientCore.CONFIG.biomePos = next;
+                case "armorPos" -> ClientCore.CONFIG.armorPos = next;
+                case "cpsPos" -> ClientCore.CONFIG.cpsPos = next;
+                case "keysPos" -> ClientCore.CONFIG.keysPos = next;
+                case "directionPos" -> ClientCore.CONFIG.directionPos = next;
+                default -> ClientCore.CONFIG.clockPos = next;
+            }
+            ClientCore.CONFIG.save();
+            rebuild();
+        }).bounds(x, y, w, 30).build());
+    }
+
     private void addToggle(String title, String subtitle, java.util.function.Supplier<Boolean> get,
                            java.util.function.Consumer<Boolean> set, int x, int y, int w) {
         addRenderableWidget(Button.builder(Component.literal(title + "     " + (get.get() ? "ON  ●" : "OFF  ○")), b -> {
@@ -146,10 +175,10 @@ public final class ControlScreen extends Screen {
         g.text(font, "CORE CLIENT", left + 20, top + 24, 0xFF9BFF45, true);
         g.text(font, "CLIENT CONTROL CENTER", left + 20, top + 43, 0xFF8191A4, false);
         g.text(font, "MENU KEY: RIGHT SHIFT", left + 20, top + 61, 0xFF9BFF45, false);
-        g.text(font, page == Page.HUD ? "HUD MODULES" : page == Page.VISUAL ? "VISUAL MODULES" : page == Page.KEYBINDS ? "KEYBIND SETTINGS" : "SETTINGS",
+        g.text(font, page == Page.HUD ? "HUD MODULES" : page == Page.VISUAL ? "VISUAL MODULES" : page == Page.KEYBINDS ? "KEYBIND SETTINGS" : page == Page.LAYOUT ? "HUD POSITION EDITOR" : "SETTINGS",
             left + 190, top + 34, 0xFFF1F5F9, true);
         g.text(font, page == Page.HUD ? "Compact on-screen information" :
-            page == Page.VISUAL ? "Tune your visual experience" : page == Page.KEYBINDS ? "Select a row, then press the new key  ·  ESC cancels" : "Manage your client setup",
+            page == Page.VISUAL ? "Tune your visual experience" : page == Page.KEYBINDS ? "Select a row, then press the new key  ·  ESC cancels" : page == Page.LAYOUT ? "Choose where each HUD module appears" : "Manage your client setup",
             left + 190, top + 53, 0xFF8796A8, false);
         g.fill(left + 190, top + 78, left + panelW - 24, top + 79, 0xFF263342);
         int cx = left + 190;
