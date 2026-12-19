@@ -9,6 +9,16 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 public final class HudEditorScreen extends Screen {
+    private static final float TEXT_SCALE = 0.88f;
+
+    private void smallText(GuiGraphicsExtractor g,String value,int x,int y,int color,boolean shadow) {
+        g.pose().pushMatrix();
+        g.pose().translate(x,y);
+        g.pose().scale(TEXT_SCALE,TEXT_SCALE);
+        g.text(font,value,0,0,color,shadow);
+        g.pose().popMatrix();
+    }
+
     private final Map<String,String> labels = new LinkedHashMap<>();
     private String selected;
     private int dragOffsetX, dragOffsetY;
@@ -49,7 +59,7 @@ public final class HudEditorScreen extends Screen {
     private double defaultY(int i) { return 0.04+(i/2)*0.095; }
     private int moduleWidth(String id,String label) {
         if(id.equals("keys"))return 122;
-        return Math.max(64,font.width(label)+16);
+        return Math.max(60,(int)Math.ceil(font.width(label)*TEXT_SCALE)+14);
     }
 
     private void move(String id,double x,double y) {
@@ -109,9 +119,9 @@ public final class HudEditorScreen extends Screen {
             int[] p=position(entry.getKey(),i++);
             int w=moduleWidth(entry.getKey(),entry.getValue());
             boolean active=entry.getKey().equals(selected);
-            g.fill(p[0],p[1],p[0]+w,p[1]+18,active?0xFF315B37:0xD90A1020);
-            g.fill(p[0],p[1],p[0]+3,p[1]+18,0xFF9BFF45);
-            g.text(font,entry.getValue(),p[0]+10,p[1]+5,0xFFF1F5F9,true);
+            g.fill(p[0],p[1],p[0]+w,p[1]+17,active?0xFF315B37:0xD90A1020);
+            g.fill(p[0],p[1],p[0]+3,p[1]+17,0xFF9BFF45);
+            g.text(font,entry.getValue(),p[0]+10,p[1]+4,0xFFF1F5F9,true);
         }
         g.text(font,"ESC  ·  BACK TO CLIENT",28,height-28,0xFF9BFF45,true);
         super.extractRenderState(g,mx,my,delta);
