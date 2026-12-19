@@ -55,7 +55,7 @@ public final class Hud {
    if(cfg.showSneak)textAt(g,c,"sneak",c.player.isCrouching()?"SNEAK ON":"SNEAK OFF",cfg.sneakPos,rows,0xFFE8EDF5);
    if(cfg.showDimension){String dimension=c.level.dimension().identifier().getPath().replace('_',' ').toUpperCase(Locale.ROOT);textAt(g,c,"dimension","DIM "+dimension,cfg.dimensionPos,rows,0xFFE8EDF5);}
    if(cfg.showLight){int light=c.level.getMaxLocalRawBrightness(c.player.blockPosition());textAt(g,c,"light","LIGHT "+light+"/15",cfg.lightPos,rows,0xFFE8EDF5);}
-   if(cfg.showMemory){Runtime r=Runtime.getRuntime();long used=(r.totalMemory()-r.freeMemory())/1_048_576L;long max=r.maxMemory()/1_048_576L;textAt(g,c,"memory",String.format(Locale.ROOT,"RAM %d / %d MB",used,max),cfg.memoryPos,rows,0xFFE8EDF5);}
+   if(cfg.showMemory){Runtime r=Runtime.getRuntime();long used=(r.totalMemory()-r.freeMemory())/1_048_576L;long max=r.maxMemory()/1_048_576L;textAt(g,c,"memory","RAM "+used+" / "+max+" MB",cfg.memoryPos,rows,0xFFE8EDF5);}
    if(cfg.showSessionTime){long seconds=Math.max(0,(System.nanoTime()-ClientCore.SESSION_START_NANOS)/1_000_000_000L);textAt(g,c,"session","SESSION "+twoDigits((int)(seconds/3600))+":"+twoDigits((int)((seconds%3600)/60))+":"+twoDigits((int)(seconds%60)),cfg.sessionPos,rows,0xFFE8EDF5);}
    if(cfg.showKeystrokes)keysAt(g,c,cfg.keysPos,rows);
   }
@@ -158,7 +158,7 @@ public final class Hud {
     String name=effect.getEffect().value().getDisplayName().getString();
     if(effect.getAmplifier()>0)name+=" "+(effect.getAmplifier()+1);
     int ticks=effect.getDuration();
-    String time=effect.isInfiniteDuration()?"∞":(ticks/1200)+":"+String.format(Locale.ROOT,"%02d",(ticks/20)%60);
+    String time=effect.isInfiniteDuration()?"∞":(ticks/1200)+":"+twoDigits((ticks/20)%60);
     lines.add(name+"  "+time);
    }
    if(effects.size()>shown)lines.add("+"+(effects.size()-shown)+" more");
