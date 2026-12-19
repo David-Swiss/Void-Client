@@ -27,6 +27,11 @@ public final class HudEditorScreen extends Screen {
         labels.put("ping","Ping");
         labels.put("durability","Durability");
         labels.put("effects","Potion Effects");
+        labels.put("speed","Speed");
+        labels.put("sprint","Sprint");
+        labels.put("sneak","Sneak");
+        labels.put("dimension","Dimension");
+        labels.put("light","Light Level");
         labels.put("keys","Keystrokes");
     }
 
@@ -102,7 +107,7 @@ public final class HudEditorScreen extends Screen {
             int w=moduleWidth(entry.getKey(),entry.getValue());
             boolean active=entry.getKey().equals(selected);
             g.fill(p[0],p[1],p[0]+w,p[1]+18,active?0xFF315B37:0xD90A1020);
-            g.fill(p[0],p[1],p[0]+3,p[1]+22,0xFF9BFF45);
+            g.fill(p[0],p[1],p[0]+3,p[1]+18,0xFF9BFF45);
             g.text(font,entry.getValue(),p[0]+10,p[1]+5,0xFFF1F5F9,true);
         }
         g.text(font,"ESC  ·  BACK TO CLIENT",28,height-28,0xFF9BFF45,true);
