@@ -45,10 +45,7 @@ final class AutoUpdater {
  static void tick(Minecraft client){
   if(client.player==null)return;
   String message=MESSAGE.getAndSet(null);
-  if(message!=null){
-   ClientCore.LOG.info("[Core Client] {}",message);
-   client.player.displayClientMessage(net.minecraft.network.chat.Component.literal("[Core Client] "+message),false);
-  }
+  if(message!=null)ClientCore.LOG.info("[Core Client] {}",message);
  }
  private static void checkAndStage(){
   try{
