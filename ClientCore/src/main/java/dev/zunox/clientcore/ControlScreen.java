@@ -180,7 +180,7 @@ public final class ControlScreen extends Screen {
         } else if (page == Page.KEYBINDS) {
             waitingForKey = bindingId(i);
         } else if (page == Page.LAYOUT) {
-            if(i==8) { minecraft.setScreen(new HudEditorScreen()); return; }
+            if(i==8) { minecraft.gui.setScreen(new HudEditorScreen()); return; }
             setPosition(i,(position(i)+1)%4);
         } else if (page == Page.SETTINGS) {
             if(i==0) {
