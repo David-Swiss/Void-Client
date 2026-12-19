@@ -56,7 +56,7 @@ public final class ClientCore implements ClientModInitializer {
    updateVisuals(client);
   });
   HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, vanilla -> (graphics, tracker) -> {
-   if(CONFIG==null || !CONFIG.customCrosshair) vanilla.extractRenderState(graphics);
+   if(CONFIG==null || !CONFIG.customCrosshair) vanilla.extractRenderState(graphics,tracker);
   });
   HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR,Identifier.fromNamespaceAndPath("clientcore","hud"),Hud::render);
   LOG.info("Core Client initialized");
