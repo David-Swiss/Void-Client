@@ -12,11 +12,14 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.resources.Identifier;
+import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.List;
 
 public final class ClientCore implements ClientModInitializer {
@@ -25,27 +28,61 @@ public final class ClientCore implements ClientModInitializer {
  public static final Path CONFIG_FILE=FabricLoader.getInstance().getConfigDir().resolve("clientcore.json");
  public static Config CONFIG;
  private static final KeyMapping.Category CATEGORY=KeyMapping.Category.register(Identifier.fromNamespaceAndPath("clientcore","main"));
- private KeyMapping menu, waypoint, hud;
+ private static final Deque<Long> LEFT_CLICKS=new ArrayDeque<>(), RIGHT_CLICKS=new ArrayDeque<>();
+ public static int leftCps,rightCps;
+ private KeyMapping menu,waypoint,hud,zoom;
+ private boolean previousLeft,previousRight,zoomApplied,brightApplied;
+ private double oldGamma;
+ private int oldFov;
+
  @Override public void onInitializeClient() {
   CONFIG=Config.load();
-  menu=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.clientcore.open_menu",InputConstants.Type.KEYBOARD,InputConstants.KEY_RSHIFT,CATEGORY));
-  waypoint=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.clientcore.add_waypoint",InputConstants.Type.KEYBOARD,InputConstants.KEY_F9,CATEGORY));
-  hud=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.clientcore.toggle_hud",InputConstants.Type.KEYBOARD,InputConstants.KEY_F8,CATEGORY));
+  menu=register("key.clientcore.open_menu",InputConstants.KEY_RSHIFT);
+  waypoint=register("key.clientcore.add_waypoint",InputConstants.KEY_F9);
+  hud=register("key.clientcore.toggle_hud",InputConstants.KEY_F8);
+  zoom=register("key.clientcore.zoom",InputConstants.KEY_C);
   ClientTickEvents.END_CLIENT_TICK.register(client->{
    while(menu.consumeClick()) if(client.gui.screen()==null) client.gui.setScreen(new ControlScreen());
    while(waypoint.consumeClick()) saveWaypoint(client);
    while(hud.consumeClick()){CONFIG.hudEnabled=!CONFIG.hudEnabled;CONFIG.save();}
+   updateClicks(client);
+   updateVisuals(client);
   });
   HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR,Identifier.fromNamespaceAndPath("clientcore","hud"),Hud::render);
-  LOG.info("ClientCore ready");
+  LOG.info("Core Client initialized");
+ }
+ private KeyMapping register(String name,int key){return KeyMappingHelper.registerKeyMapping(new KeyMapping(name,InputConstants.Type.KEYBOARD,key,CATEGORY));}
+ private void updateClicks(Minecraft c){
+  if(c.getWindow()==null)return;
+  long w=c.getWindow().getWindow();
+  boolean l=GLFW.glfwGetMouseButton(w,GLFW.GLFW_MOUSE_BUTTON_LEFT)==GLFW.GLFW_PRESS;
+  boolean r=GLFW.glfwGetMouseButton(w,GLFW.GLFW_MOUSE_BUTTON_RIGHT)==GLFW.GLFW_PRESS;
+  long now=System.currentTimeMillis();
+  if(l&&!previousLeft)LEFT_CLICKS.addLast(now);
+  if(r&&!previousRight)RIGHT_CLICKS.addLast(now);
+  previousLeft=l;previousRight=r;
+  trim(LEFT_CLICKS,now);trim(RIGHT_CLICKS,now);
+  leftCps=LEFT_CLICKS.size();rightCps=RIGHT_CLICKS.size();
+ }
+ private static void trim(Deque<Long> q,long now){while(!q.isEmpty()&&now-q.peekFirst()>1000)q.removeFirst();}
+ private void updateVisuals(Minecraft c){
+  if(c.options==null)return;
+  if(CONFIG.fullbright){
+   if(!brightApplied){oldGamma=c.options.gamma().get();brightApplied=true;}
+   c.options.gamma().set(16.0);
+  }else if(brightApplied){c.options.gamma().set(oldGamma);brightApplied=false;}
+  boolean active=CONFIG.zoomEnabled&&zoom.isDown();
+  if(active&&!zoomApplied){oldFov=c.options.fov().get();zoomApplied=true;c.options.fov().set(30);}
+  else if(!active&&zoomApplied){c.options.fov().set(oldFov);zoomApplied=false;}
  }
  private static void saveWaypoint(Minecraft c){
   if(c.player==null||c.level==null)return;
   CONFIG.waypoints.add(new Point("Waypoint "+(CONFIG.waypoints.size()+1),c.level.dimension().location().toString(),c.player.getX(),c.player.getY(),c.player.getZ()));
-  CONFIG.save();LOG.info("Saved waypoint at {}, {}, {}",c.player.getX(),c.player.getY(),c.player.getZ());
+  CONFIG.save();
  }
  public static final class Config {
-  public boolean hudEnabled=true,showFps=true,showCoords=true,showBiome=true,showArmor=true;\n  public boolean showCps=false,showKeystrokes=false,customCrosshair=false,zoomEnabled=false,fullbright=false;
+  public boolean hudEnabled=true,showFps=true,showCoords=true,showBiome=true,showArmor=true;
+  public boolean showCps=false,showKeystrokes=false,customCrosshair=false,zoomEnabled=false,fullbright=false;
   public List<Point> waypoints=new ArrayList<>();
   static Config load(){try{if(Files.exists(CONFIG_FILE)){Config c=GSON.fromJson(Files.readString(CONFIG_FILE),Config.class);if(c!=null){if(c.waypoints==null)c.waypoints=new ArrayList<>();return c;}}}catch(Exception e){LOG.error("Config load failed; defaults used",e);}return new Config();}
   public void save(){try{Files.createDirectories(CONFIG_FILE.getParent());Files.writeString(CONFIG_FILE,GSON.toJson(this));}catch(Exception e){LOG.error("Config save failed",e);}}
