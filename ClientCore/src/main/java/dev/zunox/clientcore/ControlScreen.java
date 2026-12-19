@@ -98,10 +98,10 @@ public final class ControlScreen extends Screen {
                 "Show the current in-game world time.",
                 "Show Java memory usage and its configured limit.",
                 "Show time elapsed since Core Client started.",
+                "Enable or disable every HUD module.",
                 "Display your current network ping in milliseconds.",
                 "Show remaining durability for armor and the held item.",
-                "List active status effects and their remaining time.",
-                "Enable or disable every HUD module."
+                "List active status effects and their remaining time."
             }[i];
             case VISUAL -> new String[]{
                 "Replace the vanilla crosshair with a clean custom design.",
@@ -134,7 +134,7 @@ public final class ControlScreen extends Screen {
                 ? "PRESS KEY  ·  ESC CANCEL" : m.getTranslatedKeyMessage().getString();
         }
         if (page == Page.LAYOUT) {
-            if(i==10) return "DRAG MODULES";
+            if(i==13) return "DRAG MODULES";
             int p = position(i);
             return new String[]{"TOP LEFT","TOP RIGHT","BOTTOM LEFT","BOTTOM RIGHT"}[Math.floorMod(p,4)];
         }
