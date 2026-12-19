@@ -14,6 +14,7 @@ public final class ControlScreen extends Screen {
     private int left, top, panelW, panelH, scroll;
     private String search = "";
     private boolean searchFocused = false;
+    private int nextPreset = 0;
     private static final float TEXT_SCALE = 0.82f;
     private static final int ROW_H = 62, GAP = 9;
 
@@ -241,7 +242,7 @@ public final class ControlScreen extends Screen {
             else if(i==1) PerformanceManager.cycleSimulationDistance();
             else if(i==2) PerformanceManager.cycleEntityDistance();
             else if(i==3) PerformanceManager.cycleParticles();
-            else PerformanceManager.applyPreset((System.currentTimeMillis()/5000L%3L)>1?0:(System.currentTimeMillis()/5000L%3L)==1?1:2);
+            else { PerformanceManager.applyPreset(nextPreset); nextPreset=(nextPreset+1)%3; }
         } else if (page == Page.KEYBINDS) {
             waitingForKey = bindingId(i);
         } else if (page == Page.LAYOUT) {
