@@ -393,12 +393,9 @@ public final class ControlScreen extends Screen {
             if(y+ROW_H<=contentTop()||y>=contentBottom()) continue;
             int clippedTop=Math.max(y,contentTop()),clippedBottom=Math.min(y+ROW_H,contentBottom());
             boolean hover=mx>=x&&mx<=x+cw&&my>=y&&my<=y+ROW_H&&my>=contentTop()&&my<=contentBottom();
-            g.fill(x,clippedTop,x+cw,clippedBottom,hover?0xFF263C45:0xFF263747);
-            g.fill(x+1,clippedTop+1,x+cw-1,Math.min(clippedBottom,y+ROW_H-1),hover?0xFF172A35:0xFF0E1925);
-            g.fill(x+12,clippedTop+ROW_H-12,x+cw-12,clippedTop+ROW_H-11,0xFF263747);
-            g.fill(x,clippedTop,x+cw,Math.max(clippedTop,Math.min(clippedBottom,y+1)),0xFF2A3B4B);
-            g.fill(x,clippedTop,x+3,clippedBottom,0xFF9BFF45);
-            g.fill(x+12,clippedTop+10,x+15,clippedTop+13,0xFF9BFF45);
+            g.fill(x,clippedTop,x+cw,clippedBottom,hover?0xFF202E3C:0xFF182432);
+            g.fill(x,clippedTop,x+cw,Math.max(clippedTop,Math.min(clippedBottom,y+1)),0xFF2B3A49);
+            g.fill(x+14,clippedTop+11,x+17,clippedTop+14,0xFF9BFF45);
             String title=fitText(itemName(actual),Math.max(40,cw-82));
             if(y+13>=contentTop()&&y+20<=contentBottom())smallText(g,title,x+14,y+11,0xFFF0F4F8,true);
             String description=itemDescription(actual);
@@ -409,8 +406,8 @@ public final class ControlScreen extends Screen {
             if(y+10>=contentTop()&&y+28<=contentBottom()){
                 if(page==Page.HUD||page==Page.VISUAL) {
                     int tx=x+cw-46, ty=y+10;
-                    g.fill(tx,ty,tx+34,ty+18,on?0xFF315B3B:0xFF344252);
-                    g.fill(on?tx+18:tx+2,ty+2,on?tx+32:tx+16,ty+16,on?0xFF9BFF45:0xFF9BAABD);
+                    g.fill(tx,ty,tx+32,ty+17,on?0xFF315B3B:0xFF344252);
+                    g.fill(on?tx+17:tx+2,ty+2,on?tx+30:tx+15,ty+15,on?0xFF9BFF45:0xFF9BAABD);
                     smallText(g,on?"ON":"OFF",tx-26,ty+5,on?0xFF9BFF45:0xFF8292A2,true);
                 } else {
                     int valueW=(int)Math.ceil(font.width(value)*TEXT_SCALE);
@@ -419,15 +416,7 @@ public final class ControlScreen extends Screen {
                 }
             }
         }
-        int rowsHeight=rows*(ROW_H+GAP), viewH=contentBottom()-contentTop();
-        if(rowsHeight>viewH) {
-            int trackX=contentRight()+10;
-            g.fill(trackX,contentTop(),trackX+2,contentBottom(),0xFF263747);
-            int thumbH=Math.max(22,viewH*viewH/rowsHeight);
-            int maxScroll=rowsHeight-viewH;
-            int thumbY=contentTop()+(maxScroll==0?0:(viewH-thumbH)*scroll/maxScroll);
-            g.fill(trackX-2,thumbY,trackX+2,thumbY+thumbH,0xFF9BFF45);
-        }
+        // The content still scrolls with the mouse wheel, but the scrollbar is intentionally hidden.
         smallText(g,fitText(page.name()+"  /  CONFIGURATION",Math.max(60,(contentRight()-contentLeft())/2)),contentLeft(),top+panelH-25,0xFF718398,false);
         String footerRight="ESC TO CLOSE  ·  AUTO-SAVE";
         smallText(g,fitText(footerRight,Math.max(70,(contentRight()-contentLeft())/2)),contentRight()-(int)Math.ceil(font.width(footerRight)*TEXT_SCALE),top+panelH-25,0xFF718398,false);
