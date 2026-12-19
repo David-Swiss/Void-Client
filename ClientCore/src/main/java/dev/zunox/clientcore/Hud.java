@@ -66,7 +66,7 @@ public final class Hud {
   x=Math.max(4,Math.min(Math.max(4,sw-w-4),x));y=Math.max(4,Math.min(Math.max(4,sh-h-4),y));
   g.fill(x,y,x+w,y+h,0xB80A1020);
   g.fill(x,y,x+2,y+h,0xFF9BFF45);
-  g.text(c.font,s,x+5,y+3,color,true);
+  smallText(g,c.font,s,x+5,y+3,color,true);
   rows[p]++;
  }
  private static void keysAt(GuiGraphicsExtractor g,Minecraft c,int pos,int[] rows){
@@ -83,7 +83,7 @@ public final class Hud {
   key(g,c,x,y+36,52,9,"SPACE",o.keyJump.isDown());
   key(g,c,x+57,y+4,24,14,"LMB",c.mouseHandler.isLeftPressed());
   key(g,c,x+84,y+4,24,14,"RMB",c.mouseHandler.isRightPressed());
-  g.text(c.font,ClientCore.leftCps+" | "+ClientCore.rightCps+" CPS",x+57,y+22,0xFFB8C4D2,false);
+  smallText(g,c.font,ClientCore.leftCps+" | "+ClientCore.rightCps+" CPS",x+57,y+22,0xFFB8C4D2,false);
   rows[p]++;
  }
  private static String durabilitySummary(Minecraft c){
@@ -135,19 +135,19 @@ public final class Hud {
   smallText(g,c.font,"EFFECTS",x+pad,y+3,0xFF9BFF45,true);
   for(int i=0;i<lines.size();i++){
    String line=fit(c,lines.get(i),width-pad*2-4);
-   g.text(c.font,line,x+pad,y+15+i*lineHeight,0xFFE8EDF5,false);
+   smallText(g,c.font,line,x+pad,y+15+i*lineHeight,0xFFE8EDF5,false);
   }
   rows[p]+=Math.max(1,(height+19)/20);
  }
  private static String fit(Minecraft c,String value,int maxWidth){
   String result=value;
-  while(!result.isEmpty()&&c.font.width(result)>maxWidth)result=result.substring(0,result.length()-1);
+  while(!result.isEmpty()&&c.font.width(result)*TEXT_SCALE>maxWidth)result=result.substring(0,result.length()-1);
   if(!result.equals(value)&&result.length()>1)result=result.substring(0,result.length()-1)+"…";
   return result;
  }
  private static void key(GuiGraphicsExtractor g,Minecraft c,int x,int y,int w,int h,String label,boolean down){
   g.fill(x,y,x+w,y+h,0xFF05090F);g.fill(x+1,y+1,x+w-1,y+h-1,down?0xFF9BFF45:0xFF263342);
-  g.text(c.font,label,x+(w-(int)Math.ceil(c.font.width(label)*TEXT_SCALE))/2,y+(h-7)/2,down?0xFF07100A:0xFFF0F4F8,true);
+  smallText(g,c.font,label,x+(w-(int)Math.ceil(c.font.width(label)*TEXT_SCALE))/2,y+(h-7)/2,down?0xFF07100A:0xFFF0F4F8,true);
  }
  private static String keyLabel(net.minecraft.client.KeyMapping key){return key.getTranslatedKeyMessage().getString().toUpperCase(Locale.ROOT);}
  private static String biomeName(Minecraft c){return c.level.getBiome(c.player.blockPosition()).unwrapKey().map(k->{String s=k.toString();int i=s.lastIndexOf(" / ");if(i>=0)s=s.substring(i+3);if(s.endsWith("]"))s=s.substring(0,s.length()-1);int n=s.indexOf(':');if(n>=0)s=s.substring(n+1);return s.replace("_"," ");}).orElse("unknown");}
