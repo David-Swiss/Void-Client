@@ -12,6 +12,10 @@ import java.util.Locale;
 
 public final class Hud {
  private static final float TEXT_SCALE=0.76f;
+ private static String cachedBiome="unknown";
+ private static long biomeRefreshNanos;
+ private static List<String> cachedEffectLines=List.of();
+ private static long effectsRefreshNanos;
  private Hud(){}
  private static void smallText(GuiGraphicsExtractor g,net.minecraft.client.gui.Font font,String value,int x,int y,int color,boolean shadow){
   g.pose().pushMatrix();
@@ -106,21 +110,26 @@ public final class Hud {
   return (remaining*100/max)+"%";
  }
  private static void effectsAt(GuiGraphicsExtractor g,Minecraft c,int position,int[] rows){
-  List<MobEffectInstance> effects=new ArrayList<>(c.player.getActiveEffects());
-  effects.sort(Comparator.comparing(MobEffectInstance::isInfiniteDuration).thenComparingInt(MobEffectInstance::getDuration));
-  List<String> lines=new ArrayList<>();
-  int shown=Math.min(5,effects.size());
-  for(int i=0;i<shown;i++){
-   MobEffectInstance effect=effects.get(i);
-   String name=effect.getEffect().value().getDisplayName().getString();
-   if(effect.getAmplifier()>0)name+=" "+(effect.getAmplifier()+1);
-   int ticks=effect.getDuration();
-   String time=effect.isInfiniteDuration()?"∞":String.format(Locale.ROOT,"%d:%02d",ticks/1200,(ticks/20)%60);
-   lines.add(name+"  "+time);
+  long now=System.nanoTime();
+  if(now>=effectsRefreshNanos){
+   List<MobEffectInstance> effects=new ArrayList<>(c.player.getActiveEffects());
+   effects.sort(Comparator.comparing(MobEffectInstance::isInfiniteDuration).thenComparingInt(MobEffectInstance::getDuration));
+   List<String> lines=new ArrayList<>();
+   int shown=Math.min(5,effects.size());
+   for(int i=0;i<shown;i++){
+    MobEffectInstance effect=effects.get(i);
+    String name=effect.getEffect().value().getDisplayName().getString();
+    if(effect.getAmplifier()>0)name+=" "+(effect.getAmplifier()+1);
+    int ticks=effect.getDuration();
+    String time=effect.isInfiniteDuration()?"∞":(ticks/1200)+":"+String.format(Locale.ROOT,"%02d",(ticks/20)%60);
+    lines.add(name+"  "+time);
+   }
+   if(effects.size()>shown)lines.add("+"+(effects.size()-shown)+" more");
+   if(lines.isEmpty())lines.add("No active effects");
+   cachedEffectLines=List.copyOf(lines);
+   effectsRefreshNanos=now+250_000_000L;
   }
-  if(effects.size()>shown)lines.add("+"+(effects.size()-shown)+" more");
-  if(lines.isEmpty())lines.add("No active effects");
-
+  List<String> lines=cachedEffectLines;
   int screenW=c.getWindow().getGuiScaledWidth(),screenH=c.getWindow().getGuiScaledHeight();
   int p=Math.floorMod(position,4),lineHeight=10,pad=5;
   int maxLineWidth=(int)Math.ceil(c.font.width("EFFECTS")*TEXT_SCALE);
@@ -153,5 +162,16 @@ public final class Hud {
   smallText(g,c.font,label,x+(w-(int)Math.ceil(c.font.width(label)*TEXT_SCALE))/2,y+(h-7)/2,down?0xFF07100A:0xFFF0F4F8,true);
  }
  private static String keyLabel(net.minecraft.client.KeyMapping key){return key.getTranslatedKeyMessage().getString().toUpperCase(Locale.ROOT);}
- private static String biomeName(Minecraft c){return c.level.getBiome(c.player.blockPosition()).unwrapKey().map(k->{String s=k.toString();int i=s.lastIndexOf(" / ");if(i>=0)s=s.substring(i+3);if(s.endsWith("]"))s=s.substring(0,s.length()-1);int n=s.indexOf(':');if(n>=0)s=s.substring(n+1);return s.replace("_"," ");}).orElse("unknown");}
+ private static String biomeName(Minecraft c){
+  long now=System.nanoTime();
+  if(now>=biomeRefreshNanos){
+   cachedBiome=c.level.getBiome(c.player.blockPosition()).unwrapKey().map(k->{
+    String s=k.toString();int i=s.lastIndexOf(" / ");if(i>=0)s=s.substring(i+3);
+    if(s.endsWith("]"))s=s.substring(0,s.length()-1);int n=s.indexOf(':');
+    if(n>=0)s=s.substring(n+1);return s.replace("_"," ");
+   }).orElse("unknown");
+   biomeRefreshNanos=now+1_000_000_000L;
+  }
+  return cachedBiome;
+ }
 }
