@@ -3,7 +3,7 @@ plugins {
     id "net.fabricmc.fabric-loom" version "1.19-SNAPSHOT"
     id "maven-publish"
 }
-version = project.mod_version
+version = "0.1.${project.findProperty('build_number') ?: '0'}"
 group = project.maven_group
 base { archivesName = project.archives_base_name }
 repositories { mavenCentral() }
