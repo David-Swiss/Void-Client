@@ -334,7 +334,7 @@ public final class ControlScreen extends Screen {
         }
 
         // Header navigation: Modules, Waypoints and Settings.
-        if (panelW >= 650 && my >= top + 9 && my <= top + 42) {
+        if (panelW >= 740 && my >= top + 9 && my <= top + 42) {
             int modulesX = left + 254;
             int waypointsX = left + 344;
             int settingsX = left + 456;
@@ -450,7 +450,7 @@ public final class ControlScreen extends Screen {
         smallText(g, "CLIENT CONTROL CENTER", left + 57, top + 28, 0xFF8296AA, false);
 
         // Header tabs.
-        if (panelW >= 650) {
+        if (panelW >= 740) {
             String[] tabs = {"MODULES", "WAYPOINTS", "SETTINGS"};
             int[] xs = {left + 254, left + 344, left + 456};
             int[] ws = {78, 100, 88};
