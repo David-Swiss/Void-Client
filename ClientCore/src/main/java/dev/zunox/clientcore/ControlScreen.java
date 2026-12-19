@@ -151,7 +151,7 @@ public final class ControlScreen extends Screen {
                 "Choose the key that toggles the crosshair.",
                 "Choose the key that opens the inventory view."
             }[i];
-            case LAYOUT -> i==13 ? "Open the editor and drag each HUD module freely." : "Cycle through the four screen corners.";
+            case LAYOUT -> i==18 ? "Open the editor and drag each HUD module freely." : "Cycle through the four screen corners.";
             case SETTINGS -> new String[]{
                 "Restore the default HUD module visibility.",
                 "Turn off custom visual modules.",
@@ -406,6 +406,16 @@ public final class ControlScreen extends Screen {
         g.fill(contentLeft(),contentTop()-7,contentRight(),contentTop()-6,0xFF2A3A49);
 
         int cols=columns(), cw=cellW(), rows=(count()+cols-1)/cols;
+        if(count()==0) {
+            String empty="NO MATCHING MODULES";
+            int emptyWidth=(int)Math.ceil(font.width(empty)*TEXT_SCALE);
+            smallText(g,empty,contentLeft()+(contentRight()-contentLeft()-emptyWidth)/2,
+                contentTop()+30,0xFF8294A8,true);
+            String hint="Try another search term";
+            int hintWidth=(int)Math.ceil(font.width(hint)*TEXT_SCALE);
+            smallText(g,hint,contentLeft()+(contentRight()-contentLeft()-hintWidth)/2,
+                contentTop()+49,0xFF65798E,false);
+        }
         for(int i=0;i<count();i++) {
             int actual=visibleItems().get(i);
             int col=i%cols,row=i/cols;
@@ -450,9 +460,11 @@ public final class ControlScreen extends Screen {
             if(stateY+15>=contentTop()&&stateY+15<=contentBottom()) smallText(g,state,x+(cw-stateWidth)/2,stateY+7,0xFFF5F7F5,true);
         }
         // The content still scrolls with the mouse wheel, but the scrollbar is intentionally hidden.
-        smallText(g,fitText(page.name()+"  /  CONFIGURATION",Math.max(60,(contentRight()-contentLeft())/2)),contentLeft(),top+panelH-25,0xFF718398,false);
-        String footerRight="ESC TO CLOSE  ·  AUTO-SAVE";
-        smallText(g,fitText(footerRight,Math.max(70,(contentRight()-contentLeft())/2)),contentRight()-(int)Math.ceil(font.width(footerRight)*TEXT_SCALE),top+panelH-25,0xFF718398,false);
+        String footerLeft=fitText(page.name()+"  /  CONFIGURATION",Math.max(60,(contentRight()-contentLeft())/2));
+        smallText(g,footerLeft,contentLeft(),top+panelH-25,0xFF718398,false);
+        String footerRight=fitText("ESC TO CLOSE  ·  AUTO-SAVE",Math.max(70,(contentRight()-contentLeft())/2));
+        int footerRightWidth=(int)Math.ceil(font.width(footerRight)*TEXT_SCALE);
+        smallText(g,footerRight,contentRight()-footerRightWidth,top+panelH-25,0xFF718398,false);
         super.extractRenderState(g,mx,my,delta);
     }
 
